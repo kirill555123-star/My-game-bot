@@ -147,22 +147,43 @@ if(e.hp<=0){sc+=20;kills++;if(Math.random()<0.5)cns.push({x:e.x,y:e.y});enm.spli
 }
 }
 cx.fillStyle="#ff3366";
-for(let i=ebul.length-1;i>=0;i--){let b=ebul[i];b.y+=6;cx.beginPath();cx.arc(b.x,b.y,5,0,7);cx.fill();if(b.y>cv.height)ebul.splice(i,1);else if(Math.abs(b.x-px)<18&&Math.abs(b.y-py)<18){ebul.splice(i,1);hp--;}}
-for(let i=enm.length-1;i>=0;i--){let e=enm[i];e.y+=e.sp;cx.fillStyle="#f97316";cx.beginPath();cx.arc(e.x,e.y,14,0,7);cx.fill();if(e.y>cv.height)enm.splice(i,1);else if(Math.abs(e.x-px)<22&&Math.abs(e.y-py)<22){enm.splice(i,1);hp--;}}
-for(let i=cns.length-1;i>=0;i--){let c=cns[i];c.y+=4;cx.fillStyle="#facc15";cx.beginPath();cx.arc(c.x,c.y,8,0,7);cx.fill();if(c.y>cv.height)cns.splice(i,1);else if(Math.abs(c.x-px)<22&&Math.abs(c.y-py)<22){pr.coins+=15;cns.splice(i,1);}}
-cx.fillStyle=s[2];cx.beginPath();cx.moveTo(px,py-22);cx.lineTo(px-18,py+16);cx.lineTo(px,py+7);cx.lineTo(px+18,py+16);cx.closePath();cx.fill();cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.stroke();
-cx.fillStyle="#fff";cx.font="bold 14px Arial";
-cx.fillText(${mode==="lvl"?"Ур."+lvl:"Волна "+wave} | ${pr.coins} 🟡 | ${"♥".repeat(Math.max(0,hp))},12,26);
-if(hp<=0){
-run=0;if(mode==="inf")pr.best=Math.max(pr.best,sc);save();
-document.getElementById("endTit").innerText="ПОРАЖЕНИЕ";document.getElementById("endTit").style.color="#ff3366";
-document.getElementById("endTxt").innerText=Монеты: ${pr.coins} 🟡;
-let eb=document.getElementById("endBtn");eb.innerText="ЕЩЁ РАЗ";eb.onclick=()=>play(mode,lvl);
-document.getElementById("endOv").classList.remove("hide");return;
+  cx.fillStyle="#ff3366";
+  for(let i=ebul.length-1;i>=0;i--){
+    let b=ebul[i];b.y+=6;
+    cx.beginPath();cx.arc(b.x,b.y,5,0,7);cx.fill();
+    if(b.y>cv.height)ebul.splice(i,1);
+    else if(Math.abs(b.x-px)<18&&Math.abs(b.y-py)<18){ebul.splice(i,1);hp--;}
+  }
+  for(let i=enm.length-1;i>=0;i--){
+    let e=enm[i];e.y+=e.sp;
+    cx.fillStyle="#f97316";cx.beginPath();cx.arc(e.x,e.y,14,0,7);cx.fill();
+    if(e.y>cv.height)enm.splice(i,1);
+    else if(Math.abs(e.x-px)<22&&Math.abs(e.y-py)<22){enm.splice(i,1);hp--;}
+  }
+  for(let i=cns.length-1;i>=0;i--){
+    let c=cns[i];c.y+=4;
+    cx.fillStyle="#facc15";cx.beginPath();cx.arc(c.x,c.y,8,0,7);cx.fill();
+    if(c.y>cv.height)cns.splice(i,1);
+    else if(Math.abs(c.x-px)<22&&Math.abs(c.y-py)<22){pr.coins+=15;cns.splice(i,1);}
+  }
+  cx.fillStyle=s[2];cx.beginPath();
+  cx.moveTo(px,py-22);cx.lineTo(px-18,py+16);cx.lineTo(px,py+7);cx.lineTo(px+18,py+16);
+  cx.closePath();cx.fill();cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.stroke();
+  cx.fillStyle="#fff";cx.font="bold 14px Arial";
+  cx.fillText(`${mode==="lvl"?"Ур."+lvl:"Волна "+wave} | ${pr.coins} 🟡 | ${"♥".repeat(Math.max(0,hp))}`,12,26);
+  if(hp<=0){
+    run=0;if(mode==="inf")pr.best=Math.max(pr.best,sc);save();
+    document.getElementById("endTit").innerText="ПОРАЖЕНИЕ";
+    document.getElementById("endTit").style.color="#ff3366";
+    document.getElementById("endTxt").innerText=`Монеты: ${pr.coins} 🟡`;
+    let eb=document.getElementById("endBtn");
+    eb.innerText="ЕЩЁ РАЗ";eb.onclick=()=>play(mode,lvl);
+    document.getElementById("endOv").classList.remove("hide");
+    return;
+  }
+  requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
-}
-go("mScr");</script>
+go("mScr");
+</script>
 </body>
 </html>
-
