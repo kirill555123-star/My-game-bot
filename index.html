@@ -110,7 +110,6 @@ function play(m,l){
 }
 function loop(){
   if(!run)return;tk++;cx.fillStyle="#070913";cx.fillRect(0,0,cv.width,cv.height);
-Используйте код с осторожностью.
 let s=SH[pr.eq]||SH[0],need=mode==="lvl"?lvl8:wave12;
 if(tk%9===0)bul.push({x:px,y:py-20});
 if(!boss&&kills>=need&&enm.length===0)boss={x:cv.width/2,y:80,hp:(mode==="lvl"?lvl:wave)35,max:(mode==="lvl"?lvl:wave)35,d:2.5+(mode==="lvl"?lvl:wave)0.2};
