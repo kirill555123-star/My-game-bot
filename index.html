@@ -69,7 +69,8 @@ function go(id){
   document.getElementById("mInv").innerText=`🎒 ИНВЕНТАРЬ (${pr.inv.length}/8)`;
   document.getElementById("mPrev").style.borderColor=s[2];
   document.getElementById("mPrev").innerHTML=`<svg width="50" height="50" viewBox="-25 -25 50 50"><polygon points="0,-22 -18,16 0,7 18,16" fill="${s[2]}" stroke="#fff" stroke-width="2"/></svg>`;
-  document.getElementById("mSh").innerHTML=`<span style="color:${s[2]}">${s[0]} [${s[1]}]</span> • ${"♥".repeat(s[4])}`;
+ document.getElementById("mSh").innerHTML=`<span style="color:${s[2]}">${s[0]} [${s[1]}]</span> • ${"♥".repeat(s[4])}`;
+
   save();
 }
 function roll(){let r=Math.random()*100,a=0;for(let i=0;i<SH.length;i++){a+=SH[i][6];if(r<=a)return i;}return 0;}
