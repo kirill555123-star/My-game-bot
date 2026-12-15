@@ -2,247 +2,154 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Space Defender</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;user-select:none}
-  body{background:#070913;color:#fff;display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow:hidden}
-  .screen{width:100%;max-width:440px;height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;overflow-y:auto}
-  h1{color:#00d2ff;font-size:24px;margin:8px 0 4px}
-  .stats{font-size:14px;font-weight:bold;color:#facc15;margin-bottom:12px}
-  .preview{width:120px;height:120px;border-radius:50%;border:2px solid #38bdf8;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:10px 0;background:#0f172a}
-  .btn{width:100%;max-width:320px;padding:13px;border:none;border-radius:8px;color:#fff;font-size:14px;font-weight:bold;margin-bottom:9px;cursor:pointer}
-  .btn:active{transform:scale(0.98)}
-  .b-play{background:#16a34a}.b-spin{background:#ea580c}.b-inv{background:#2563eb}.b-back{background:#334155}
-  .roulette-wrap{position:relative;width:100%;height:115px;background:#0f172a;border:2px solid #facc15;border-radius:10px;overflow:hidden;margin-bottom:12px;flex-shrink:0}
-  .pointer{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#ff3366;transform:translateX(-50%);z-index:5}
-  .strip{display:flex;align-items:center;height:100%}
-  .card{min-width:110px;height:92px;margin:0 4px;background:#1e293b;border:2px solid #94a3b8;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4px}
-  .msg{min-height:38px;color:#00ffcc;font-weight:bold;font-size:13px;text-align:center;margin-bottom:10px}
-  .inv-list{width:100%;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-  .item{background:#0f172a;border:2px solid #334155;border-radius:8px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center}
-  .sm-btn{border:none;color:#fff;padding:6px 10px;border-radius:6px;font-weight:bold;font-size:11px;margin-left:5px}
-  canvas{background:#070913;display:block;touch-action:none}
-  .hidden{display:none!important}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial;user-select:none}
+  body{background:#070913;color:#fff;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+  .scr{width:100%;max-width:440px;height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;overflow-y:auto}
+  h1{color:#00d2ff;font-size:24px;margin:8px 0}
+  .st{font-size:14px;font-weight:bold;color:#facc15;margin-bottom:12px}
+  .btn{width:100%;max-width:300px;padding:13px;border:none;border-radius:8px;color:#fff;font-size:14px;font-weight:bold;margin-bottom:8px}
+  .g{background:#16a34a}.p{background:#9333ea}.o{background:#ea580c}.b{background:#2563eb}.d{background:#334155}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:320px;margin-bottom:12px}
+  .lbtn{background:#0f172a;border:2px solid #38bdf8;border-radius:8px;padding:10px;color:#fff;font-weight:bold}
+  .lbtn.lk{border-color:#334155;color:#64748b;opacity:.6}.lbtn.dn{border-color:#22c55e}
+  .item{width:100%;background:#0f172a;border:2px solid #334155;border-radius:8px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .exit{position:absolute;top:10px;right:10px;background:#dc2626;color:#fff;border:1px solid #fff;border-radius:6px;padding:6px 10px;font-weight:bold;z-index:5}
+  .ov{position:absolute;inset:0;background:rgba(7,9,19,.9);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;z-index:10;text-align:center}
+  canvas{display:block;touch-action:none}
+  .hide{display:none!important}
 </style>
 </head>
 <body>
-<div id="menuScr" class="screen">
+<div id="mScr" class="scr">
   <h1>SPACE DEFENDER</h1>
-  <div class="stats" id="mStats"></div>
-  <div class="preview" id="mPrev"></div>
-  <div id="mShipInfo" style="font-weight:bold;margin-bottom:16px;font-size:14px"></div>
-  <button class="btn b-play" onclick="startGame()">▶ В БОЙ!</button>
-  <button class="btn b-spin" onclick="go('caseScr')">🎰 КЕЙСЫ (100 🟡)</button>
-  <button class="btn b-inv" id="mInvBtn" onclick="openInv()">🎒 ИНВЕНТАРЬ</button>
+  <div class="st" id="mSt"></div>
+  <div id="mSh" style="margin:14px 0;font-weight:bold"></div>
+  <button class="btn g" onclick="showLvls()">🚀 УРОВНИ (1–10)</button>
+  <button class="btn p" onclick="play('inf',1)">♾️ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
+  <button class="btn o" onclick="openCase()">🎰 КЕЙС (100 🟡)</button>
+  <button class="btn b" onclick="showInv()">🎒 ИНВЕНТАРЬ</button>
 </div>
-<div id="caseScr" class="screen hidden">
-  <h1 style="color:#facc15">РУЛЕТКА КОРАБЛЕЙ</h1>
-  <div class="stats" id="cStats"></div>
-  <div class="roulette-wrap"><div class="pointer"></div><div class="strip" id="strip"></div></div>
-  <div class="msg" id="msg">Крути рулетку и выбивай редкие корабли!</div>
-  <button class="btn b-spin" onclick="spin()">🎰 КРУТИТЬ ЗА 100 🟡</button>
-  <button class="btn b-inv" onclick="openInv()">🎒 ИНВЕНТАРЬ</button>
-  <button class="btn b-back" onclick="go('menuScr')">◀ В МЕНЮ</button>
+<div id="lScr" class="scr hide">
+  <h1 style="color:#22c55e">УРОВНИ</h1>
+  <div class="grid" id="lGrid"></div>
+  <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
 </div>
-<div id="invScr" class="screen hidden">
+<div id="iScr" class="scr hide">
   <h1 style="color:#38bdf8">ИНВЕНТАРЬ</h1>
-  <div class="stats" id="iStats"></div>
-  <div class="inv-list" id="invList"></div>
-  <button class="btn b-back" onclick="go('menuScr')">◀ В МЕНЮ</button>
+  <div id="iList" style="width:100%"></div>
+  <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
 </div>
-<div id="gameScr" class="hidden" style="width:100vw;height:100vh;position:relative">
-  <canvas id="gc"></canvas>
-  <div id="overBox" class="hidden" style="position:absolute;inset:0;background:rgba(7,9,19,0.85);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px">
-    <h1 style="color:#ff3366;margin-bottom:10px">КОРАБЛЬ УНИЧТОЖЕН</h1>
-    <div id="overTxt" style="font-size:16px;margin-bottom:20px;text-align:center"></div>
-    <button class="btn b-play" onclick="startGame()">🔄 ЕЩЁ РАЗ</button>
-    <button class="btn b-back" onclick="go('menuScr')">◀ В МЕНЮ</button>
+<div id="gScr" class="hide" style="position:relative;width:100vw;height:100vh;max-width:440px">
+  <button class="exit" onclick="go('mScr')">🚪 ВЫЙТИ</button>
+  <canvas id="cv"></canvas>
+  <div id="endOv" class="ov hide">
+    <h1 id="endTit"></h1>
+    <div id="endTxt" style="margin:14px 0;font-size:16px"></div>
+    <button class="btn g" id="endBtn">ДАЛЕЕ</button>
+    <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
   </div>
-</div><script>
-const SHIPS=[
-  ["Искра","Обычный","#94a3b8","#38bdf8",3,25,25],["Комета","Обычный","#94a3b8","#38bdf8",3,25,20],
-  ["Сокол","Редкий","#3b82f6","#60a5fa",4,60,15],["Буран","Редкий","#3b82f6","#60a5fa",4,60,12],
-  ["Валькирия","Сверхредкий","#06b6d4","#22d3ee",4,110,8],["Циклон","Сверхредкий","#06b6d4","#22d3ee",5,110,6],
-  ["Фантом","Эпический","#a855f7","#e879f9",5,200,5],["Затмение","Эпический","#a855f7","#e879f9",5,200,4],
-  ["Аврора","Мифический","#f43f5e","#fda4af",6,380,2],["Гиперион","Мифический","#f43f5e","#fda4af",6,380,1.5],
-  ["Левиафан","Легендарный","#facc15","#fef08a",7,750,1],["Повелитель Звёзд","Тайный","#ff0055","#ff80aa",8,1500,0.5]
-];
-let prof=JSON.parse(localStorage.getItem("sd_save_v2"))||{coins:150,inv:[0],eq:0,best:0};
-let spinning=false,playing=false;
-function save(){localStorage.setItem("sd_save_v2",JSON.stringify(prof));}
+</div>
+<script>
+const SH=[["Искра","#94a3b8",3,30],["Сокол","#3b82f6",4,25],["Валькирия","#06b6d4",4,20],["Фантом","#a855f7",5,12],["Аврора","#f43f5e",6,8],["Левиафан","#facc15",7,4],["Повелитель","#ff0055",8,1]];
+let pr=JSON.parse(localStorage.getItem("sd_save_v2"))||{coins:150,inv:[0],eq:0,best:0,maxLvl:1};
+if(!pr.maxLvl)pr.maxLvl=1;
+let run=0,mode="inf",lvl=1,kills=0,wave=1,boss=null,px=180,py=500,hp=3,sc=0,tk=0,bul=[],ebul=[],enm=[],cns=[];
+const cv=document.getElementById("cv"),cx=cv.getContext("2d");
+function save(){localStorage.setItem("sd_save_v2",JSON.stringify(pr));}
 function go(id){
-  if(spinning)return;
-  playing=false;
-  ["menuScr","caseScr","invScr","gameScr"].forEach(s=>document.getElementById(s).classList.add("hidden"));
-  document.getElementById(id).classList.remove("hidden");
-  updMenu();
-}
-function updMenu(){
+  run=0;["mScr","lScr","iScr","gScr"].forEach(x=>document.getElementById(x).classList.add("hide"));
+  document.getElementById(id).classList.remove("hide");
+  let s=SH[pr.eq]||SH[0];
+  document.getElementById("mSt").innerText=`Монеты: ${pr.coins} 🟡 | Рекорд: ${pr.best}`;
+  document.getElementById("mSh").innerHTML=`Корабль: <span style="color:${s[1]}">${s[0]}</span> (${"♥".repeat(s[2])})`;
   save();
-  let s=SHIPS[prof.eq]||SHIPS[0];
-  document.getElementById("mStats").innerText=`Монеты: ${prof.coins} 🟡  |  Рекорд: ${prof.best}`;
-  document.getElementById("cStats").innerText=`Баланс: ${prof.coins} 🟡  |  Мест: ${prof.inv.length}/8`;
-  document.getElementById("mInvBtn").innerText=`🎒 ИНВЕНТАРЬ (${prof.inv.length}/8)`;
-  document.getElementById("mPrev").style.borderColor=s[2];
-  document.getElementById("mPrev").innerHTML=`<svg width="54" height="54" viewBox="-25 -25 50 50"><polygon points="0,-22 -18,16 0,7 18,16" fill="${s[2]}" stroke="#fff" stroke-width="2"/></svg>`;
-  document.getElementById("mShipInfo").innerHTML=`<span style="color:${s[2]}">${s[0]} [${s[1]}]</span> • ${"♥".repeat(s[4])}`;
 }
-function roll(){
-  let r=Math.random()*100,acc=0;
-  for(let i=0;i<SHIPS.length;i++){acc+=SHIPS[i][6];if(r<=acc)return i;}
-  return 0;
+function openCase(){
+  if(pr.coins<100)return alert("Нужно 100 🟡!");
+  pr.coins-=100;let id=Math.floor(Math.random()*SH.length);
+  if(!pr.inv.includes(id))pr.inv.push(id);
+  pr.eq=id;go("mScr");alert(`Выпал корабль: ${SH[id][0]}!`);
 }
-function spin(){
-  if(spinning)return;
-  if(prof.inv.length>=8){document.getElementById("msg").innerText="Инвентарь полон (8/8)! Продай лишнее.";return;}
-  if(prof.coins<100){document.getElementById("msg").innerText="Мало монет! Заработай их в бою.";return;}
-  prof.coins-=100;spinning=true;updMenu();
-  document.getElementById("msg").innerText="Открытие кейса...";
-  const strip=document.getElementById("strip");
-  strip.style.transition="none";strip.style.transform="translateX(0px)";strip.innerHTML="";
-  let arr=[];
-  for(let i=0;i<40;i++){
-    let id=roll();arr.push(id);let s=SHIPS[id];
-    strip.innerHTML+=`<div class="card" style="border-color:${s[2]}"><div style="font-size:11px;font-weight:bold;margin-bottom:4px">${s[0]}</div><div style="color:${s[2]};font-size:10px;font-weight:bold">${s[1]}</div></div>`;
+function showLvls(){
+  go("lScr");let g=document.getElementById("lGrid");g.innerHTML="";
+  for(let i=1;i<=10;i++){
+    let ok=i<=pr.maxLvl,dn=i<pr.maxLvl;
+    g.innerHTML+=`<button class="lbtn ${ok?(dn?"dn":""):"lk"}" ${ok?`onclick="play('lvl',${i})"`:""}>${dn?"✅":(ok?"⚔️":"🔒")} Уровень ${i}<br><small>+${i*50} 🟡</small></button>`;
   }
-  const winIdx=34,winId=arr[winIdx];
-  const wrapW=document.querySelector(".roulette-wrap").offsetWidth;
-  const offset=(winIdx*118)+59-(wrapW/2)+(Math.random()*50-25);
-  requestAnimationFrame(()=>{requestAnimationFrame(()=>{
-    strip.style.transition="transform 3.5s cubic-bezier(0.12,0.85,0.22,1)";
-    strip.style.transform=`translateX(-${offset}px)`;
-  });});
-  setTimeout(()=>{
-    spinning=false;prof.inv.push(winId);updMenu();
-    let s=SHIPS[winId];
-    document.getElementById("msg").innerHTML=`ВЫПАЛО: <span style="color:${s[2]}">${s[0]} (${s[1]})</span>`;
-  },3600);
 }
-function openInv(){
-  if(spinning)return;
-  go("invScr");
-  document.getElementById("iStats").innerText=`Баланс: ${prof.coins} 🟡  |  Слоты: ${prof.inv.length}/8`;
-  const list=document.getElementById("invList");list.innerHTML="";
-  let eqShown=false;
-  prof.inv.forEach((sid,idx)=>{
-    let s=SHIPS[sid],isEq=(sid===prof.eq&&!eqShown);
-    if(isEq)eqShown=true;
-    let btnEq=isEq?`<span style="color:#22c55e;font-size:11px;font-weight:bold">В БОЮ</span>`:`<button class="sm-btn" style="background:#2563eb" onclick="equip(${sid})">ВЗЯТЬ</button>`;
-    let btnSell=prof.inv.length>1?`<button class="sm-btn" style="background:#b91c1c" onclick="sell(${idx},${s[5]})">+${s[5]}🟡</button>`:"";
-    list.innerHTML+=`<div class="item" style="border-color:${isEq?"#22c55e":s[2]}"><div><div style="font-weight:bold;font-size:13px">${s[0]} ${"♥".repeat(s[4])}</div><div style="color:${s[2]};font-size:11px;font-weight:bold">${s[1]}</div></div><div>${btnEq}${btnSell}</div></div>`;
+function showInv(){
+  go("iScr");let l=document.getElementById("iList");l.innerHTML="";
+  pr.inv.forEach(id=>{
+    let s=SH[id]||SH[0],eq=id===pr.eq;
+    l.innerHTML+=`<div class="item" style="border-color:${eq?"#22c55e":s[1]}"><b style="color:${s[1]}">${s[0]} ${"♥".repeat(s[2])}</b>${eq?"<span>В БОЮ</span>":`<button class="btn b" style="width:auto;padding:6px 12px;margin:0" onclick="pr.eq=${id};showInv()">ВЗЯТЬ</button>`}</div>`;
   });
 }
-function equip(sid){prof.eq=sid;save();openInv();}
-function sell(i,p){
-  if(prof.inv.length<=1)return;
-  prof.inv.splice(i,1);prof.coins+=p;
-  if(!prof.inv.includes(prof.eq))prof.eq=prof.inv[0];
-  save();openInv();
+cv.addEventListener("touchmove",e=>{e.preventDefault();px=Math.max(20,Math.min(cv.width-20,e.touches[0].clientX-cv.getBoundingClientRect().left));},{passive:false});
+cv.addEventListener("mousemove",e=>{if(e.buttons)px=Math.max(20,Math.min(cv.width-20,e.clientX-cv.getBoundingClientRect().left));});
+function play(m,l){
+  mode=m;lvl=l;go("gScr");document.getElementById("endOv").classList.add("hide");
+  cv.width=Math.min(innerWidth,440);cv.height=innerHeight;
+  let s=SH[pr.eq]||SH[0];px=cv.width/2;py=cv.height-80;hp=s[2];sc=0;tk=0;kills=0;wave=1;boss=null;bul=[];ebul=[];enm=[];cns=[];run=1;
+  requestAnimationFrame(loop);
 }
-const cv=document.getElementById("gc"),ctx=cv.getContext("2d");
-let px=180,py=500,hp=3,sc=0,wp=1,sh=0,tick=0,bul=[],enm=[],bon=[],coins=[],boss=null;
-function moveP(e){
-  if(!playing)return;
-  let rect=cv.getBoundingClientRect();
-  let cx=e.touches?e.touches[0].clientX:e.clientX;
-  px=Math.max(22,Math.min(cv.width-22,cx-rect.left));
-}
-cv.addEventListener("touchmove",e=>{e.preventDefault();moveP(e);},{passive:false});
-cv.addEventListener("touchstart",moveP);
-cv.addEventListener("mousemove",e=>{if(e.buttons)moveP(e);});
-function startGame(){
-  go("gameScr");
-  document.getElementById("overBox").classList.add("hidden");
-  cv.width=Math.min(window.innerWidth,460);cv.height=window.innerHeight;
-  let s=SHIPS[prof.eq]||SHIPS[0];
-  px=cv.width/2;py=cv.height-85;hp=s[4];sc=0;wp=1;sh=0;tick=0;
-  bul=[];enm=[];bon=[];coins=[];boss=null;playing=true;
-  requestAnimationFrame(gameLoop);
-}
-function gameLoop(){
-  if(!playing)return;
-  tick++;
-  ctx.fillStyle="#070913";ctx.fillRect(0,0,cv.width,cv.height);
-  let s=SHIPS[prof.eq]||SHIPS[0];
-  if(tick%9===0){
-    if(wp===1)bul.push({x:px,y:py-22});
-    else{bul.push({x:px-11,y:py-16},{x:px+11,y:py-16});}
+function loop(){
+  if(!run)return;tk++;cx.fillStyle="#070913";cx.fillRect(0,0,cv.width,cv.height);
+  let s=SH[pr.eq]||SH[0],need=mode==="lvl"?lvl*8:wave*12;
+  if(tk%9===0)bul.push({x:px,y:py-20});
+  if(!boss&&kills>=need&&enm.length===0)boss={x:cv.width/2,y:80,hp:(mode==="lvl"?lvl:wave)*35,max:(mode==="lvl"?lvl:wave)*35,d:2.5+(mode==="lvl"?lvl:wave)*0.2};
+  else if(!boss&&kills<need&&tk%22===0)enm.push({x:Math.random()*(cv.width-40)+20,y:-15,hp:2,sp:4});
+  if(boss){
+    boss.x+=boss.d;if(boss.x<50||boss.x>cv.width-50)boss.d*=-1;
+    if(tk%45===0)ebul.push({x:boss.x,y:boss.y+20});
+    cx.fillStyle="#ef4444";cx.fillRect(boss.x-45,boss.y-18,90,36);
+    cx.fillStyle="#22c55e";cx.fillRect(boss.x-45,boss.y-28,90*(boss.hp/boss.max),6);
   }
-  if(!boss){
-    if(sc>0&&sc%300<30&&enm.length===0)boss={x:cv.width/2,y:70,hp:35,dir:3};
-    else if(tick%26===0)enm.push({x:Math.random()*(cv.width-40)+20,y:-15,hp:2,spd:4.2});
-  }else{
-    boss.x+=boss.dir;
-    if(boss.x<55||boss.x>cv.width-55)boss.dir*=-1;
-    ctx.fillStyle="#dc2626";ctx.fillRect(boss.x-50,boss.y-20,100,40);
-    ctx.strokeStyle="#fff";ctx.strokeRect(boss.x-50,boss.y-20,100,40);
-  }
-  ctx.fillStyle=s[3];
+  cx.fillStyle=s[1];
   for(let i=bul.length-1;i>=0;i--){
-    let b=bul[i];b.y-=12;
-    if(b.y<0){bul.splice(i,1);continue;}
-    ctx.fillRect(b.x-2,b.y-10,4,12);
-    if(boss&&Math.abs(b.x-boss.x)<52&&Math.abs(b.y-boss.y)<22){
+    let b=bul[i];b.y-=12;if(b.y<0){bul.splice(i,1);continue;}
+    cx.fillRect(b.x-2,b.y-10,4,12);
+    if(boss&&Math.abs(b.x-boss.x)<48&&Math.abs(b.y-boss.y)<20){
       bul.splice(i,1);boss.hp--;
-      if(boss.hp<=0){boss=null;sc+=200;prof.coins+=60;}
-      continue;
+      if(boss.hp<=0){
+        boss=null;ebul=[];
+        if(mode==="lvl"){
+          pr.coins+=lvl*50;if(lvl===pr.maxLvl&&pr.maxLvl<10)pr.maxLvl++;save();run=0;
+          document.getElementById("endTit").innerText="ПОБЕДА!";document.getElementById("endTit").style.color="#22c55e";
+          document.getElementById("endTxt").innerText=`Уровень ${lvl} пройден! +${lvl*50} 🟡`;
+          let eb=document.getElementById("endBtn");eb.innerText=lvl<10?"СЛЕДУЮЩИЙ":"В МЕНЮ";
+          eb.onclick=()=>lvl<10?play("lvl",lvl+1):go("mScr");
+          document.getElementById("endOv").classList.remove("hide");return;
+        }else{pr.coins+=60;sc+=200;wave++;kills=0;}
+      }continue;
     }
     for(let j=enm.length-1;j>=0;j--){
       let e=enm[j];
       if(Math.abs(b.x-e.x)<18&&Math.abs(b.y-e.y)<18){
         bul.splice(i,1);e.hp--;
-        if(e.hp<=0){
-          sc+=25;
-          if(Math.random()<0.55)coins.push({x:e.x,y:e.y});
-          else if(Math.random()<0.25)bon.push({x:e.x,y:e.y,t:["W","S","H"][Math.floor(Math.random()*3)]});
-          enm.splice(j,1);
-        }
-        break;
+        if(e.hp<=0){sc+=20;kills++;if(Math.random()<0.5)cns.push({x:e.x,y:e.y});enm.splice(j,1);}break;
       }
     }
   }
-  for(let i=enm.length-1;i>=0;i--){
-    let e=enm[i];e.y+=e.spd;
-    ctx.fillStyle="#f97316";ctx.beginPath();ctx.arc(e.x,e.y,14,0,Math.PI*2);ctx.fill();
-    if(e.y>cv.height+20)enm.splice(i,1);
-    else if(Math.abs(e.x-px)<24&&Math.abs(e.y-py)<24){
-      enm.splice(i,1);
-      if(sh)sh=0;else hp--;
-    }
-  }
-  for(let i=coins.length-1;i>=0;i--){
-    let c=coins[i];c.y+=4.5;
-    ctx.fillStyle="#facc15";ctx.beginPath();ctx.arc(c.x,c.y,8,0,Math.PI*2);ctx.fill();
-    if(c.y>cv.height+15)coins.splice(i,1);
-    else if(Math.abs(c.x-px)<24&&Math.abs(c.y-py)<24){prof.coins+=15;coins.splice(i,1);}
-  }
-  for(let i=bon.length-1;i>=0;i--){
-    let b=bon[i];b.y+=4;
-    ctx.fillStyle=b.t==="W"?"#ffea00":(b.t==="S"?"#00f0ff":"#22c55e");
-    ctx.beginPath();ctx.arc(b.x,b.y,9,0,Math.PI*2);ctx.fill();
-    if(b.y>cv.height+15)bon.splice(i,1);
-    else if(Math.abs(b.x-px)<24&&Math.abs(b.y-py)<24){
-      if(b.t==="W")wp=2;else if(b.t==="S")sh=1;else hp=Math.min(10,hp+1);
-      bon.splice(i,1);
-    }
-  }
-  if(sh){ctx.strokeStyle="#00f0ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,28,0,Math.PI*2);ctx.stroke();}
-  ctx.fillStyle=s[2];ctx.beginPath();ctx.moveTo(px,py-22);ctx.lineTo(px-18,py+16);ctx.lineTo(px,py+7);ctx.lineTo(px+18,py+16);ctx.closePath();ctx.fill();
-  ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle="#fff";ctx.font="bold 14px Arial";
-  let bTxt=boss?` | БОСС: ${boss.hp}`:"";
-  ctx.fillText(`${sc} очк | ${prof.coins} 🟡 | ${"♥".repeat(Math.max(0,hp))}${bTxt}`,12,26);
+  cx.fillStyle="#ff3366";
+  for(let i=ebul.length-1;i>=0;i--){let b=ebul[i];b.y+=6;cx.beginPath();cx.arc(b.x,b.y,5,0,7);cx.fill();if(b.y>cv.height)ebul.splice(i,1);else if(Math.abs(b.x-px)<18&&Math.abs(b.y-py)<18){ebul.splice(i,1);hp--;}}
+  for(let i=enm.length-1;i>=0;i--){let e=enm[i];e.y+=e.sp;cx.fillStyle="#f97316";cx.beginPath();cx.arc(e.x,e.y,14,0,7);cx.fill();if(e.y>cv.height)enm.splice(i,1);else if(Math.abs(e.x-px)<22&&Math.abs(e.y-py)<22){enm.splice(i,1);hp--;}}
+  for(let i=cns.length-1;i>=0;i--){let c=cns[i];c.y+=4;cx.fillStyle="#facc15";cx.beginPath();cx.arc(c.x,c.y,8,0,7);cx.fill();if(c.y>cv.height)cns.splice(i,1);else if(Math.abs(c.x-px)<22&&Math.abs(c.y-py)<22){pr.coins+=15;cns.splice(i,1);}}
+  cx.fillStyle=s[1];cx.beginPath();cx.moveTo(px,py-20);cx.lineTo(px-16,py+15);cx.lineTo(px+16,py+15);cx.fill();
+  cx.fillStyle="#fff";cx.font="bold 14px Arial";
+  cx.fillText(`${mode==="lvl"?"Ур."+lvl:"Волна "+wave} | ${pr.coins} 🟡 | ${"♥".repeat(Math.max(0,hp))}`,12,26);
   if(hp<=0){
-    playing=false;prof.best=Math.max(prof.best,sc);save();
-    document.getElementById("overTxt").innerText=`Счёт: ${sc}
-Монеты: ${prof.coins} 🟡`;
-    document.getElementById("overBox").classList.remove("hidden");
-    return;
+    run=0;if(mode==="inf")pr.best=Math.max(pr.best,sc);save();
+    document.getElementById("endTit").innerText="ПОРАЖЕНИЕ";document.getElementById("endTit").style.color="#ff3366";
+    document.getElementById("endTxt").innerText=`Монеты: ${pr.coins} 🟡`;
+    let eb=document.getElementById("endBtn");eb.innerText="ЕЩЁ РАЗ";eb.onclick=()=>play(mode,lvl);
+    document.getElementById("endOv").classList.remove("hide");return;
   }
-  requestAnimationFrame(gameLoop);
+  requestAnimationFrame(loop);
 }
-updMenu();
+go("mScr");
 </script>
 </body>
 </html>
