@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS2 Mini</title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
+body{background:#0b0e14;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.top{display:flex;justify-content:space-between;padding:8px 12px;background:#111622;border-bottom:1px solid #222}
+button{background:#ff9800;border:none;padding:6px 10px;border-radius:5px;font-weight:700;cursor:pointer}
+.tab{background:#1e293b;color:#fff}.tab.act{background:#ff9800;color:#000}
+.sec{display:none;flex:1;padding:12px;overflow-y:auto;flex-direction:column;gap:10px}.sec.act{display:flex}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.card{background:#151c28;border:2px solid #2a3447;border-radius:8px;padding:8px;text-align:center}
+canvas{background:#c8a97e;border:3px solid #5c4020;margin:auto;max-width:100%;max-height:70vh}
+</style></head><body>
+<div class="top"><b>CS2 WEB</b><div>
+<button class="tab act" onclick="go('play',this)">БОЙ</button>
+<button class="tab" onclick="go('case',this)">КЕЙСЫ</button>
+<button class="tab" onclick="go('upg',this)">АПГРЕЙД</button>
+</div><b style="color:#4ade80">$<span id="bal">500</span> <button onclick="st.bal+=200;save()">+</button></b></div>
+<div id="s-play" class="sec act"><div style="text-align:center">Оружие: <b id="eq"></b> | Фраги: <b id="kl">0</b> (ПК: WASD + Клик, Тел: Тап)</div><canvas id="c" width="600" height="400"></canvas></div>
+<div id="s-case" class="sec"><div id="clist" class="grid"></div><h3>Инвентарь:</h3><div id="ilist" class="grid"></div></div>
+<div id="s-upg" class="sec"><div style="text-align:center">Выбери скин снизу для апгрейда x2 (шанс 45%): <button onclick="doUpg()">УЛУЧШИТЬ</button></div><div id="ulist" class="grid"></div></div>
+<script>
+const SK=[{n:'Glock Песок',p:50,c:'#a1887f'},{n:'USP Сайрекс',p:120,c:'#ef4444'},{n:'AK-47 Красный',p:300,c:'#dc2626'},{n:'AWP Дракон',p:800,c:'#f59e0b'},{n:'★ Керамбит',p:2000,c:'#ec4899'}];
+const CS=[{n:'Кейс 1',p:100,pl:[0,1,2]},{n:'Кейс 2',p:300,pl:[1,2,3,4]}];
+let st=JSON.parse(localStorage.getItem('cs_m'))||{bal:500,kl:0,eq:0,inv:[0]},sel=null,px=300,py=200,keys={},bots=[],bul=[];
+const save=()=>{localStorage.setItem('cs_m',JSON.stringify(st));ui()};
+function go(t,b){document.querySelectorAll('.sec').forEach(x=>x.classList.remove('act'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));document.getElementById('s-'+t).classList.add('act');b.classList.add('act');ui()}
+function ui(){bal.textContent=st.bal;kl.textContent=st.kl;eq.textContent=SK[st.eq].n;clist.innerHTML=CS.map((c,i)=>`<div class="card"><b>${c.n}</b><br><button onclick="openC(${i})">$${c.p}</button></div>`).join('');ilist.innerHTML=st.inv.map((s,i)=>`<div class="card"><b>${SK[s].n}</b> ($${SK[s].p})<br><button onclick="st.eq=${s};save()">ВЗЯТЬ</button> <button onclick="if(st.inv.length>1){st.bal+=${SK[s].p};st.inv.splice(${i},1);save()}">$</button></div>`).join('');ulist.innerHTML=st.inv.map((s,i)=>`<div class="card" style="border-color:${sel===i?'#ff9800':'#2a3447'}" onclick="sel=${i};ui()"><b>${SK[s].n}</b><br>$${SK[s].p}</div>`).join('')}
+function openC(i){const c=CS[i];if(st.bal<c.p)return alert('Мало $');st.bal-=c.p;const w=c.pl[Math.floor(Math.random()*c.pl.length)];st.inv.push(w);save();alert('Выпало: '+SK[w].n)}
+function doUpg(){if(sel===null||st.inv.length<2)return alert('Выбери скин (оставь минимум 1)');const s=st.inv[sel];st.inv.splice(sel,1);sel=null;if(Math.random()<.45){const n=Math.min(SK.length-1,s+1);st.inv.push(n);alert('УСПЕХ: '+SK[n].n)}else alert('Сгорело!');save()}
+for(let i=0;i<5;i++)bots.push({x:Math.random()*560+20,y:Math.random()*360+20});
+onkeydown=e=>keys[e.code]=1;onkeyup=e=>keys[e.code]=0;
+c.onpointerdown=e=>{const r=c.getBoundingClientRect(),tx=(e.clientX-r.left)*(600/r.width),ty=(e.clientY-r.top)*(400/r.height),a=Math.atan2(ty-py,tx-px);bul.push({x:px,y:py,dx:Math.cos(a)*8,dy:Math.sin(a)*8});if(e.pointerType!=='mouse'){px+=Math.cos(a)*15;py+=Math.sin(a)*15}};
+const ctx=c.getContext('2d');setInterval(()=>{if(keys.KeyW)py-=3;if(keys.KeyS)py+=3;if(keys.KeyA)px-=3;if(keys.KeyD)px+=3;ctx.fillStyle='#c8a97e';ctx.fillRect(0,0,600,400);ctx.strokeStyle='#b08d5b';for(let i=0;i<600;i+=40){ctx.strokeRect(i,0,40,400);ctx.strokeRect(0,i,600,40)}ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(px,py,12,0,7);ctx.fill();ctx.fillStyle=SK[st.eq].c;ctx.fillRect(px+6,py-3,14,6);bul.forEach((b,bi)=>{b.x+=b.dx;b.y+=b.dy;ctx.fillStyle='#ff0';ctx.fillRect(b.x,b.y,5,5);bots.forEach((t,ti)=>{if(Math.hypot(b.x-t.x,b.y-t.y)<15){bots.splice(ti,1);bul.splice(bi,1);st.kl++;st.bal+=100;save();bots.push({x:Math.random()*560+20,y:Math.random()*360+20})}})});bots.forEach(t=>{const a=Math.atan2(py-t.y,px-t.x);t.x+=Math.cos(a)*1.2;t.y+=Math.sin(a)*1.2;ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(t.x,t.y,12,0,7);ctx.fill()})},20);ui();
+</script></body></html>
