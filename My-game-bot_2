@@ -32,8 +32,10 @@ button{width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,25
   <div class="bs"><button id="bj">🚀ПОЛЁТ</button><button id="bc">🚗АВТО</button><button id="br">🎨СБРОС</button><button id="bf">🔥ОГОНЬ</button></div>
 </div>
 <div id="ov"><h2 id="ot">LOS SANTOS 3D</h2><button id="st">ИГРАТЬ</button></div>
-<script src="https://jsdelivr.net"></script>
 <script>
+const sc=document.createElement('script');
+sc.src='https://unpkg.com';
+sc.onload=()=>{
 const r=new THREE.WebGLRenderer({canvas:c,powerPreference:'high-performance'});r.setSize(innerWidth,innerHeight);
 const s=new THREE.Scene();s.background=new THREE.Color(0x2b1636);s.fog=new THREE.Fog(0x2b1636,40,150);
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.5,160);
@@ -139,6 +141,8 @@ function loop(now){
 }
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)};
 requestAnimationFrame(loop);
+};
+document.head.appendChild(sc);
 </script>
 </body>
 </html>
