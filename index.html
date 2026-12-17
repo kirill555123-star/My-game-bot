@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -28,6 +29,14 @@
   canvas{display:block;touch-action:none}
   .hide{display:none!important}
   .ver{position:fixed;bottom:4px;right:8px;font-size:10px;color:#475569;z-index:20}
+  .quest{width:100%;background:#0f172a;border:2px solid #334155;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+  .quest.done{border-color:#22c55e;background:#052e16}
+  .quest .qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .quest .qbar{height:8px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:6px}
+  .quest .qfill{height:100%;background:#38bdf8;transition:width .3s}
+  .quest.done .qfill{background:#22c55e}
+  .qbtn{border:none;color:#fff;padding:6px 12px;border-radius:6px;font-weight:bold;font-size:11px}
+  .qbtn.ok{background:#16a34a}.qbtn.no{background:#334155}
 </style>
 </head>
 <body>
@@ -40,6 +49,7 @@
   <button class="btn p" onclick="play('inf',1)">♾️ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
   <button class="btn o" onclick="go('cScr')">🎰 КЕЙСЫ (100 🟡)</button>
   <button class="btn b" id="mInv" onclick="showInv()">🎒 ИНВЕНТАРЬ</button>
+  <button class="btn" style="background:#eab308" id="mQuest" onclick="showQuests()">📅 ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</button>
 </div>
 <div id="lScr" class="scr hide">
   <h1 style="color:#22c55e">ВЫБОР УРОВНЯ</h1>
@@ -62,6 +72,12 @@
   <div id="iList" style="width:100%;margin-bottom:10px"></div>
   <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
 </div>
+<div id="qScr" class="scr hide">
+  <h1 style="color:#eab308">ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</h1>
+  <div class="st" id="qSt"></div>
+  <div id="qList" style="width:100%;margin-bottom:10px"></div>
+  <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
+</div>
 <div id="gScr" class="hide" style="position:relative;width:100vw;height:100vh;height:100dvh;max-width:440px">
   <button class="exit" onclick="go('mScr')">🚪 ВЫЙТИ</button>
   <canvas id="cv"></canvas>
@@ -72,9 +88,9 @@
     <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
   </div>
 </div>
-<div class="ver">v1.3.0</div>
+<div class="ver">v1.4.0</div>
 <script>
-const VERSION="1.3.0";
+const VERSION="1.4.0";
 const SH=[
   ["Искра","Обычный","#94a3b8","#38bdf8",3,25,25],
   ["Комета","Обычный","#94a3b8","#38bdf8",3,25,20],
@@ -91,21 +107,82 @@ const SH=[
 ];
 let pr=JSON.parse(localStorage.getItem("sd_save_v2"))||{coins:150,inv:[0],eq:0,best:0,maxLvl:1};
 if(!pr.maxLvl)pr.maxLvl=1;
+if(!pr.quests)pr.quests=null;
 let spn=0,run=0,runId=0,mode="inf",lvl=1,kills=0,wave=1,boss=null;
 let px=180,py=500,hp=3,sc=0,tk=0,bul=[],ebul=[],enm=[],cns=[],parts=[],lasers=[];
+let sessionKills=0,sessionCoins=0,sessionBoss=0,sessionLvl=0;
 const cv=document.getElementById("cv"),cx=cv.getContext("2d");
 
 function save(){try{localStorage.setItem("sd_save_v2",JSON.stringify(pr));}catch(e){}}
 
+function today(){let d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+
+// ===== ЕЖЕДНЕВНЫЕ ЗАДАНИЯ =====
+const QUEST_POOL=[
+  {id:"kills",text:"Убей {n} врагов",n:[15,25,40],rew:[40,70,100],icon:"💀"},
+  {id:"boss",text:"Победи {n} боссов",n:[1,2,3],rew:[60,100,150],icon:"👾"},
+  {id:"lvl",text:"Пройди {n} уровней",n:[1,2,3],rew:[50,90,130],icon:"🚀"},
+  {id:"coins",text:"Собери {n} монет",n:[100,200,350],rew:[40,70,110],icon:"🟡"},
+  {id:"case",text:"Открой {n} кейс(ов)",n:[1,2,3],rew:[50,90,140],icon:"🎰"}
+];
+function genQuests(){
+  let pool=[...QUEST_POOL].sort(()=>Math.random()-0.5).slice(0,3);
+  return {date:today(),list:pool.map(q=>{
+    let t=Math.floor(Math.random()*3);
+    return {id:q.id,text:q.text.replace("{n}",q.n[t]),n:q.n[t],rew:q.rew[t],icon:q.icon,cur:0,claimed:false};
+  })};
+}
+function checkQuests(){
+  if(!pr.quests||pr.quests.date!==today()){pr.quests=genQuests();save();}
+  return pr.quests;
+}
+function questProgress(id,add){
+  let q=checkQuests();
+  q.list.forEach(x=>{if(x.id===id&&!x.claimed){x.cur=Math.min(x.n,x.cur+add);}});
+  save();
+}
+function showQuests(){
+  if(spn)return;
+  go("qScr");
+  let q=checkQuests();
+  document.getElementById("qSt").innerText="Сброс через: "+timeToMidnight()+" | Выполнено: "+q.list.filter(x=>x.claimed).length+"/3";
+  let l=document.getElementById("qList");l.innerHTML="";
+  q.list.forEach((x,i)=>{
+    let done=x.cur>=x.n,cl=x.claimed;
+    let pct=Math.min(100,Math.round(x.cur/x.n*100));
+    l.innerHTML+='<div class="quest '+(cl?"done":"")+'">'+
+      '<div class="qhead"><b>'+x.icon+' '+x.text+'</b>'+
+      (cl?'<span style="color:#22c55e;font-weight:bold">✅ ПОЛУЧЕНО</span>':
+       done?'<button class="qbtn ok" onclick="claimQuest('+i+')">ЗАБРАТЬ +'+x.rew+'🟡</button>':
+       '<span style="color:#94a3b8;font-size:11px">'+x.cur+'/'+x.n+'</span>')+'</div>'+
+      '<div class="qbar"><div class="qfill" style="width:'+pct+'%"></div></div>'+
+      '</div>';
+  });
+}
+function claimQuest(i){
+  let q=checkQuests(),x=q.list[i];
+  if(x.cur>=x.n&&!x.claimed){
+    x.claimed=true;pr.coins+=x.rew;save();showQuests();
+  }
+}
+function timeToMidnight(){
+  let n=new Date(),m=new Date(n);m.setHours(24,0,0,0);
+  let d=Math.floor((m-n)/1000),h=Math.floor(d/3600),mn=Math.floor(d%3600/60);
+  return h+"ч "+mn+"м";
+}
+
 function go(id){
   if(spn)return;
   run=0;
-  ["mScr","lScr","cScr","iScr","gScr"].forEach(x=>document.getElementById(x).classList.add("hide"));
+  ["mScr","lScr","cScr","iScr","gScr","qScr"].forEach(x=>document.getElementById(x).classList.add("hide"));
   document.getElementById(id).classList.remove("hide");
   let s=SH[pr.eq]||SH[0];
   document.getElementById("mSt").innerText=`Монеты: ${pr.coins} 🟡 | Рекорд: ${pr.best}`;
   document.getElementById("cSt").innerText=`Баланс: ${pr.coins} 🟡 | Мест: ${pr.inv.length}/8`;
   document.getElementById("mInv").innerText=`🎒 ИНВЕНТАРЬ (${pr.inv.length}/8)`;
+  let q=checkQuests();
+  let doneCount=q.list.filter(x=>x.cur>=x.n&&!x.claimed).length;
+  document.getElementById("mQuest").innerText="📅 ЗАДАНИЯ"+(doneCount?" ("+doneCount+" ✔)":"");
   document.getElementById("mPrev").style.borderColor=s[2];
   document.getElementById("mPrev").innerHTML=`<svg width="70" height="70" viewBox="-35 -35 70 70">${shipSVG(s)}</svg>`;
   document.getElementById("mSh").innerHTML=`<span style="color:${s[2]}">${s[0]} [${s[1]}]</span> • ${"♥".repeat(s[4])}`;
@@ -133,6 +210,7 @@ function spin(){
   if(pr.inv.length>=8){document.getElementById("msg").innerText="Инвентарь полон (8/8)! Продай лишнее.";return;}
   if(pr.coins<100){document.getElementById("msg").innerText="Мало монет!";return;}
   pr.coins-=100;spn=1;go("cScr");
+  questProgress("case",1);
   document.getElementById("msg").innerText="Открытие кейса...";
   let st=document.getElementById("strip"),arr=[];
   st.style.transition="none";st.style.transform="translateX(0)";st.innerHTML="";
@@ -211,10 +289,8 @@ cv.addEventListener("mousemove",e=>{
   }
 });
 
-// ===== Отрисовка корабля игрока =====
 function drawPlayer(x,y,s){
-  cx.save();
-  cx.translate(x,y);
+  cx.save();cx.translate(x,y);
   cx.shadowColor=s[3];cx.shadowBlur=14;
   cx.fillStyle=s[3];
   cx.beginPath();cx.moveTo(-22,14);cx.lineTo(-30,26);cx.lineTo(-12,20);cx.closePath();cx.fill();
@@ -234,10 +310,8 @@ function drawPlayer(x,y,s){
   cx.restore();
 }
 
-// ===== Отрисовка босса =====
 function drawBoss(b){
-  cx.save();
-  cx.translate(b.x,b.y);
+  cx.save();cx.translate(b.x,b.y);
   let pulse=1+Math.sin(tk*0.15)*0.04;
   cx.scale(pulse,pulse);
   cx.shadowColor="#ef4444";cx.shadowBlur=20;
@@ -284,29 +358,22 @@ function drawParts(){
   cx.globalAlpha=1;
 }
 
-// ===== ЛАЗЕРЫ =====
-// Лазер: {x, y, w (ширина), warning (кадры предупреждения), life (кадры урона), maxW}
 function drawLaser(l){
   if(l.warning>0){
-    // Красная предупреждающая линия
     cx.globalAlpha=0.4+0.3*Math.sin(tk*0.5);
     cx.strokeStyle="#ff3366";cx.lineWidth=2;
     cx.setLineDash([8,6]);
     cx.beginPath();cx.moveTo(l.x,l.y);cx.lineTo(l.x,cv.height);cx.stroke();
-    cx.setLineDash([]);
-    cx.globalAlpha=1;
+    cx.setLineDash([]);cx.globalAlpha=1;
   }else if(l.life>0){
-    // Активный луч
     let a=Math.min(1,l.life/8);
     cx.globalAlpha=a;
     let g=cx.createLinearGradient(l.x-l.w,l.y,l.x+l.w,l.y);
     g.addColorStop(0,"rgba(255,51,102,0)");
     g.addColorStop(0.5,"rgba(255,255,255,1)");
     g.addColorStop(1,"rgba(255,51,102,0)");
-    cx.fillStyle=g;
-    cx.shadowColor="#ff3366";cx.shadowBlur=25;
+    cx.fillStyle=g;cx.shadowColor="#ff3366";cx.shadowBlur=25;
     cx.fillRect(l.x-l.w,l.y,l.w*2,cv.height-l.y);
-    // Ядро луча
     cx.fillStyle="#fff";cx.shadowBlur=12;
     cx.fillRect(l.x-l.w*0.3,l.y,l.w*0.6,cv.height-l.y);
     cx.globalAlpha=1;cx.shadowBlur=0;
@@ -317,7 +384,6 @@ function updateLaser(l){
   if(l.warning>0){l.warning--;return;}
   if(l.life>0){
     l.life--;
-    // Урон игроку, если в луче
     if(Math.abs(px-l.x)<l.w+14 && py>l.y){
       if(l.lastHit!==tk){hp--;l.lastHit=tk;}
     }
@@ -332,6 +398,7 @@ function play(m,l){
   let s=SH[pr.eq]||SH[0];
   px=cv.width/2;py=cv.height-80;hp=s[4];sc=0;tk=0;kills=0;wave=1;
   boss=null;bul=[];ebul=[];enm=[];cns=[];parts=[];lasers=[];run=1;runId++;
+  sessionKills=0;sessionCoins=0;sessionBoss=0;sessionLvl=0;
   const myRun=runId;
   requestAnimationFrame(()=>loop(myRun));
 }
@@ -343,124 +410,25 @@ function loop(myRun){
   if(tk%9===0)bul.push({x:px,y:py-20});
   if(!boss&&kills>=need&&enm.length===0){
     let bhp=(mode==="lvl"?lvl:wave)*35;
-    // Босс начинает в случайной точке, летает по орбите
-    let ang0=Math.random()*Math.PI*2;
-    boss={
-      x:cv.width/2, y:100,
-      hp:bhp, max:bhp,
-      // полёт
-      phase:Math.random()*Math.PI*2,
-      rx:70, ry:40,           // радиусы орбиты
-      cx0:cv.width/2, cy0:110, // центр орбиты
-      // таймеры атак
-      laserT:120,             // до следующего лазера
-      bulletT:45
-    };
+    boss={x:cv.width/2,y:100,hp:bhp,max:bhp,phase:Math.random()*Math.PI*2,rx:70,ry:40,cx0:cv.width/2,cy0:110,laserT:120,bulletT:45};
     spawnParts(boss.x,boss.y,"#facc15",15);
   }else if(!boss&&kills<need&&tk%22===0){
     enm.push({x:Math.random()*(cv.width-40)+20,y:-15,hp:2,sp:4});
   }
   if(boss){
-    // ===== ПОЛЁТ ПО ОРБИТЕ (восьмёрка) =====
     boss.phase+=0.02+(mode==="lvl"?lvl:wave)*0.002;
     boss.x=boss.cx0+Math.sin(boss.phase)*boss.rx;
     boss.y=boss.cy0+Math.sin(boss.phase*2)*boss.ry*0.5;
-    // лёгкое покачивание по вертикали
     boss.y+=Math.sin(tk*0.05)*6;
-
-    // ===== АТАКИ =====
     boss.bulletT--;
-    if(boss.bulletT<=0){
-      ebul.push({x:boss.x,y:boss.y+22});
-      boss.bulletT=45;
-    }
+    if(boss.bulletT<=0){ebul.push({x:boss.x,y:boss.y+22});boss.bulletT=45;}
     boss.laserT--;
     if(boss.laserT<=0){
-      // Случайная позиция лазера (ближе к игроку или случайно)
       let lx = Math.random()<0.5 ? px : Math.random()*(cv.width-60)+30;
       lx = Math.max(30,Math.min(cv.width-30,lx));
-      lasers.push({
-        x:lx, y:boss.y+20,
-        w:14,
-        warning:60,   // 1 сек предупреждения
-        life:0,
-        lastHit:-1
-      });
+      lasers.push({x:lx,y:boss.y+20,w:14,warning:60,life:0,lastHit:-1});
       boss.laserT=180+Math.random()*120;
     }
-
     drawBoss(boss);
-    // HP бар
     cx.fillStyle="#1f2937";cx.fillRect(cv.width/2-70,46,140,10);
-    cx.fillStyle="#22c55e";cx.fillRect(cv.width/2-70,46,140*(boss.hp/boss.max),10);
-    cx.strokeStyle="#fff";cx.lineWidth=1;cx.strokeRect(cv.width/2-70,46,140,10);
-    cx.fillStyle="#fff";cx.font="bold 10px Arial";cx.fillText("БОСС",cv.width/2-70,42);
-  }
-
-  cx.fillStyle=s[3];
-  for(let i=bul.length-1;i>=0;i--){
-    let b=bul[i];b.y-=12;
-    if(b.y<0){bul.splice(i,1);continue;}
-    cx.fillRect(b.x-2,b.y-10,4,12);
-    if(boss&&Math.abs(b.x-boss.x)<48&&Math.abs(b.y-boss.y)<26){
-      bul.splice(i,1);boss.hp--;
-      spawnParts(b.x,b.y,"#ff3366",3);
-      if(boss.hp<=0){
-        spawnParts(boss.x,boss.y,"#ef4444",30);
-        spawnParts(boss.x,boss.y,"#facc15",20);
-        boss=null;ebul=[];lasers=[];
-        if(mode==="lvl"){
-          pr.coins+=lvl*50;
-          if(lvl===pr.maxLvl&&pr.maxLvl<10)pr.maxLvl++;
-          save();run=0;
-          document.getElementById("endTit").innerText="ПОБЕДА!";
-          document.getElementById("endTit").style.color="#22c55e";
-          document.getElementById("endTxt").innerText="Ур. "+lvl+" пройден! +"+(lvl*50)+" 🟡";
-          let eb=document.getElementById("endBtn");
-          eb.innerText=lvl<10?"СЛЕДУЮЩИЙ":"В МЕНЮ";
-          eb.onclick=()=>lvl<10?play("lvl",lvl+1):go("mScr");
-          document.getElementById("endOv").classList.remove("hide");
-          return;
-        }else{pr.coins+=60;sc+=200;wave++;kills=0;}
-      }
-      continue;
-    }
-    for(let j=enm.length-1;j>=0;j--){
-      let e=enm[j];
-      if(Math.abs(b.x-e.x)<18&&Math.abs(b.y-e.y)<18){
-        bul.splice(i,1);e.hp--;
-        if(e.hp<=0){
-          sc+=20;kills++;
-          spawnParts(e.x,e.y,"#f97316",8);
-          if(Math.random()<0.5)cns.push({x:e.x,y:e.y});
-          enm.splice(j,1);
-        }
-        break;
-      }
-    }
-  }
-  cx.fillStyle="#ff3366";
-  for(let i=ebul.length-1;i>=0;i--){
-    let b=ebul[i];b.y+=6;
-    cx.shadowColor="#ff3366";cx.shadowBlur=8;
-    cx.beginPath();cx.arc(b.x,b.y,5,0,7);cx.fill();
-    cx.shadowBlur=0;
-    if(b.y>cv.height)ebul.splice(i,1);
-    else if(Math.abs(b.x-px)<18&&Math.abs(b.y-py)<18){ebul.splice(i,1);hp--;}
-  }
-  for(let i=enm.length-1;i>=0;i--){
-    let e=enm[i];e.y+=e.sp;
-    cx.fillStyle="#f97316";cx.beginPath();cx.arc(e.x,e.y,14,0,7);cx.fill();
-    cx.strokeStyle="#fdba74";cx.lineWidth=2;cx.stroke();
-    cx.fillStyle="#fff";cx.beginPath();cx.arc(e.x,e.y,5,0,7);cx.fill();
-    cx.fillStyle="#000";cx.beginPath();cx.arc(e.x,e.y,2.5,0,7);cx.fill();
-    if(e.y>cv.height)enm.splice(i,1);
-    else if(Math.abs(e.x-px)<22&&Math.abs(e.y-py)<22){enm.splice(i,1);hp--;}
-  }
-  for(let i=cns.length-1;i>=0;i--){
-    let c=cns[i];c.y+=4;
-    cx.shadowColor="#facc15";cx.shadowBlur=12;
-    cx.fillStyle="#facc15";cx.beginPath();cx.arc(c.x,c.y,8,0,7);cx.fill();
-    cx.shadowBlur=0;
-    if(c.y>cv.height)cns.splice(i,1);
-    else if(Math.abs(c.x-px)<22&&Math.abs(c.y-py)<22){pr.coins+=15;cn
+    cx.fillStyle="#22c55e";cx.fillRect(cv.width/2-
