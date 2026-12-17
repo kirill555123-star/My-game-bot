@@ -7,7 +7,7 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:Arial;user-select:none}
   body{background:#070913;color:#fff;display:flex;flex-direction:column;align-items:center;overflow:hidden}
-  .scr{width:100%;max-width:440px;height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;overflow-y:auto}
+  .scr{width:100%;max-width:440px;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px;overflow-y:auto}
   h1{color:#00d2ff;font-size:24px;margin:8px 0 4px}
   .st{font-size:14px;font-weight:bold;color:#facc15;margin-bottom:12px}
   .prev{width:110px;height:110px;border-radius:50%;border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center;margin:8px 0;background:#0f172a}
@@ -27,6 +27,7 @@
   .ov{position:absolute;inset:0;background:rgba(7,9,19,.9);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;z-index:10;text-align:center}
   canvas{display:block;touch-action:none}
   .hide{display:none!important}
+  .ver{position:fixed;bottom:4px;right:8px;font-size:10px;color:#475569;z-index:20}
 </style>
 </head>
 <body>
@@ -61,7 +62,7 @@
   <div id="iList" style="width:100%;margin-bottom:10px"></div>
   <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
 </div>
-<div id="gScr" class="hide" style="position:relative;width:100vw;height:100vh;max-width:440px">
+<div id="gScr" class="hide" style="position:relative;width:100vw;height:100vh;height:100dvh;max-width:440px">
   <button class="exit" onclick="go('mScr')">🚪 ВЫЙТИ</button>
   <canvas id="cv"></canvas>
   <div id="endOv" class="ov hide">
@@ -71,7 +72,9 @@
     <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
   </div>
 </div>
+<div class="ver">v1.2.0</div>
 <script>
+const VERSION="1.2.0";
 const SH=[
   ["Искра","Обычный","#94a3b8","#38bdf8",3,25,25],
   ["Комета","Обычный","#94a3b8","#38bdf8",3,25,20],
@@ -88,11 +91,11 @@ const SH=[
 ];
 let pr=JSON.parse(localStorage.getItem("sd_save_v2"))||{coins:150,inv:[0],eq:0,best:0,maxLvl:1};
 if(!pr.maxLvl)pr.maxLvl=1;
-let spn=0,run=0,mode="inf",lvl=1,kills=0,wave=1,boss=null;
-let px=180,py=500,hp=3,sc=0,tk=0,bul=[],ebul=[],enm=[],cns=[];
+let spn=0,run=0,runId=0,mode="inf",lvl=1,kills=0,wave=1,boss=null;
+let px=180,py=500,hp=3,sc=0,tk=0,bul=[],ebul=[],enm=[],cns=[],parts=[];
 const cv=document.getElementById("cv"),cx=cv.getContext("2d");
 
-function save(){localStorage.setItem("sd_save_v2",JSON.stringify(pr));}
+function save(){try{localStorage.setItem("sd_save_v2",JSON.stringify(pr));}catch(e){}}
 
 function go(id){
   if(spn)return;
@@ -104,9 +107,19 @@ function go(id){
   document.getElementById("cSt").innerText=`Баланс: ${pr.coins} 🟡 | Мест: ${pr.inv.length}/8`;
   document.getElementById("mInv").innerText=`🎒 ИНВЕНТАРЬ (${pr.inv.length}/8)`;
   document.getElementById("mPrev").style.borderColor=s[2];
-  document.getElementById("mPrev").innerHTML=`<svg width="50" height="50" viewBox="-25 -25 50 50"><polygon points="0,-22 -18,16 0,7 18,16" fill="${s[2]}" stroke="#fff" stroke-width="2"/></svg>`;
+  document.getElementById("mPrev").innerHTML=`<svg width="70" height="70" viewBox="-35 -35 70 70">${shipSVG(s)}</svg>`;
   document.getElementById("mSh").innerHTML=`<span style="color:${s[2]}">${s[0]} [${s[1]}]</span> • ${"♥".repeat(s[4])}`;
   save();
+}
+
+function shipSVG(s){
+  return `<g>
+    <polygon points="0,-26 -20,18 0,8 20,18" fill="${s[2]}" stroke="#fff" stroke-width="2"/>
+    <polygon points="0,-26 -6,-6 0,-2 6,-6" fill="${s[3]}" opacity="0.9"/>
+    <circle cx="0" cy="6" r="4" fill="#fff" opacity="0.9"/>
+    <line x1="-12" y1="18" x2="-18" y2="26" stroke="${s[3]}" stroke-width="3" stroke-linecap="round"/>
+    <line x1="12" y1="18" x2="18" y2="26" stroke="${s[3]}" stroke-width="3" stroke-linecap="round"/>
+  </g>`;
 }
 
 function roll(){
@@ -198,42 +211,168 @@ cv.addEventListener("mousemove",e=>{
   }
 });
 
+// ===== Отрисовка корабля игрока =====
+function drawPlayer(x,y,s,ang){
+  cx.save();
+  cx.translate(x,y);
+  cx.rotate(ang*0.15);
+  // Тень/свечение
+  cx.shadowColor=s[3];cx.shadowBlur=14;
+  // Крылья
+  cx.fillStyle=s[3];
+  cx.beginPath();
+  cx.moveTo(-22,14);cx.lineTo(-30,26);cx.lineTo(-12,20);cx.closePath();cx.fill();
+  cx.beginPath();
+  cx.moveTo(22,14);cx.lineTo(30,26);cx.lineTo(12,20);cx.closePath();cx.fill();
+  // Корпус
+  cx.fillStyle=s[2];
+  cx.beginPath();
+  cx.moveTo(0,-26);
+  cx.lineTo(-16,10);
+  cx.lineTo(-10,20);
+  cx.lineTo(0,14);
+  cx.lineTo(10,20);
+  cx.lineTo(16,10);
+  cx.closePath();cx.fill();
+  cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.stroke();
+  // Кабина
+  cx.shadowBlur=8;
+  cx.fillStyle=s[3];
+  cx.beginPath();
+  cx.ellipse(0,-4,5,10,0,0,7);cx.fill();
+  // Центральный блик
+  cx.fillStyle="#fff";cx.shadowBlur=0;
+  cx.beginPath();cx.ellipse(0,-8,2,4,0,0,7);cx.fill();
+  // Двигатели (пламя)
+  cx.shadowColor="#ffb700";cx.shadowBlur=12;
+  cx.fillStyle="#ffb700";
+  cx.beginPath();
+  cx.moveTo(-9,20);cx.lineTo(-5,30+Math.random()*6);cx.lineTo(-1,20);cx.closePath();cx.fill();
+  cx.beginPath();
+  cx.moveTo(1,20);cx.lineTo(5,30+Math.random()*6);cx.lineTo(9,20);cx.closePath();cx.fill();
+  cx.restore();
+}
+
+// ===== Отрисовка босса =====
+function drawBoss(b){
+  cx.save();
+  cx.translate(b.x,b.y);
+  let pulse=1+Math.sin(tk*0.15)*0.04;
+  cx.scale(pulse,pulse);
+  // Свечение
+  cx.shadowColor="#ef4444";cx.shadowBlur=20;
+  // Внешние "руки" (крылья)
+  cx.fillStyle="#7f1d1d";
+  cx.beginPath();
+  cx.moveTo(-45,-4);cx.lineTo(-70,-14);cx.lineTo(-58,6);cx.lineTo(-70,18);cx.lineTo(-40,10);cx.closePath();cx.fill();
+  cx.beginPath();
+  cx.moveTo(45,-4);cx.lineTo(70,-14);cx.lineTo(58,6);cx.lineTo(70,18);cx.lineTo(40,10);cx.closePath();cx.fill();
+  cx.strokeStyle="#ef4444";cx.lineWidth=1.5;cx.stroke();
+  // Основной корпус (шестиугольник)
+  cx.shadowBlur=14;
+  cx.fillStyle="#dc2626";
+  cx.beginPath();
+  cx.moveTo(0,-26);
+  cx.lineTo(34,-14);
+  cx.lineTo(40,10);
+  cx.lineTo(20,26);
+  cx.lineTo(-20,26);
+  cx.lineTo(-40,10);
+  cx.lineTo(-34,-14);
+  cx.closePath();cx.fill();
+  cx.strokeStyle="#fca5a5";cx.lineWidth=2;cx.stroke();
+  // Центральное "око" (ядро)
+  cx.shadowColor="#facc15";cx.shadowBlur=16;
+  cx.fillStyle="#facc15";
+  cx.beginPath();cx.arc(0,2,9,0,7);cx.fill();
+  cx.fillStyle="#fff";
+  cx.beginPath();cx.arc(0,2,4,0,7);cx.fill();
+  // Пульсация ядра
+  cx.fillStyle=`rgba(250,204,21,${0.4+0.3*Math.sin(tk*0.25)})`;
+  cx.beginPath();cx.arc(0,2,12+Math.sin(tk*0.25)*3,0,7);cx.fill();
+  // Детали: антенны
+  cx.shadowBlur=0;
+  cx.strokeStyle="#fca5a5";cx.lineWidth=2;
+  cx.beginPath();cx.moveTo(-30,-14);cx.lineTo(-40,-26);cx.stroke();
+  cx.beginPath();cx.moveTo(30,-14);cx.lineTo(40,-26);cx.stroke();
+  cx.fillStyle="#fca5a5";
+  cx.beginPath();cx.arc(-40,-26,3,0,7);cx.fill();
+  cx.beginPath();cx.arc(40,-26,3,0,7);cx.fill();
+  // "Рты" по бокам
+  cx.fillStyle="#1f2937";
+  cx.beginPath();cx.ellipse(-24,10,6,4,0,0,7);cx.fill();
+  cx.beginPath();cx.ellipse(24,10,6,4,0,0,7);cx.fill();
+  cx.restore();
+}
+
+// ===== Частицы взрыва =====
+function spawnParts(x,y,color,n){
+  for(let i=0;i<n;i++){
+    let a=Math.random()*Math.PI*2,sp=1+Math.random()*3;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:20+Math.random()*10,color});
+  }
+}
+function drawParts(){
+  for(let i=parts.length-1;i>=0;i--){
+    let p=parts[i];
+    p.x+=p.vx;p.y+=p.vy;p.vx*=0.95;p.vy*=0.95;p.life--;
+    if(p.life<=0){parts.splice(i,1);continue;}
+    cx.globalAlpha=p.life/30;
+    cx.fillStyle=p.color;
+    cx.beginPath();cx.arc(p.x,p.y,2.5,0,7);cx.fill();
+  }
+  cx.globalAlpha=1;
+}
+
 function play(m,l){
   mode=m;lvl=l;go("gScr");
   document.getElementById("endOv").classList.add("hide");
   cv.width=Math.min(innerWidth,440);cv.height=innerHeight;
   let s=SH[pr.eq]||SH[0];
   px=cv.width/2;py=cv.height-80;hp=s[4];sc=0;tk=0;kills=0;wave=1;
-  boss=null;bul=[];ebul=[];enm=[];cns=[];run=1;
-  requestAnimationFrame(loop);
+  boss=null;bul=[];ebul=[];enm=[];cns=[];parts=[];run=1;runId++;
+  const myRun=runId;
+  requestAnimationFrame(()=>loop(myRun));
 }
 
-function loop(){
-  if(!run)return;
+function loop(myRun){
+  if(!run||myRun!==runId)return;
   tk++;cx.fillStyle="#070913";cx.fillRect(0,0,cv.width,cv.height);
   let s=SH[pr.eq]||SH[0],need=mode==="lvl"?lvl*8:wave*12;
   if(tk%9===0)bul.push({x:px,y:py-20});
   if(!boss&&kills>=need&&enm.length===0){
     let bhp=(mode==="lvl"?lvl:wave)*35;
     boss={x:cv.width/2,y:80,hp:bhp,max:bhp,d:2.5+(mode==="lvl"?lvl:wave)*0.2};
+    spawnParts(boss.x,boss.y,"#facc15",15);
   }else if(!boss&&kills<need&&tk%22===0){
     enm.push({x:Math.random()*(cv.width-40)+20,y:-15,hp:2,sp:4});
   }
   if(boss){
     boss.x+=boss.d;
-    if(boss.x<50||boss.x>cv.width-50)boss.d*=-1;
-    if(tk%45===0)ebul.push({x:boss.x,y:boss.y+20});
-    cx.fillStyle="#ef4444";cx.fillRect(boss.x-45,boss.y-18,90,36);
-    cx.fillStyle="#22c55e";cx.fillRect(boss.x-45,boss.y-28,90*(boss.hp/boss.max),6);
+    if(boss.x<60||boss.x>cv.width-60)boss.d*=-1;
+    if(tk%45===0)ebul.push({x:boss.x,y:boss.y+22});
+    drawBoss(boss);
+    // HP бар босса сверху
+    cx.fillStyle="#1f2937";
+    cx.fillRect(cv.width/2-70,46,140,10);
+    cx.fillStyle="#22c55e";
+    cx.fillRect(cv.width/2-70,46,140*(boss.hp/boss.max),10);
+    cx.strokeStyle="#fff";cx.lineWidth=1;
+    cx.strokeRect(cv.width/2-70,46,140,10);
+    cx.fillStyle="#fff";cx.font="bold 10px Arial";
+    cx.fillText("БОСС",cv.width/2-70,42);
   }
   cx.fillStyle=s[3];
   for(let i=bul.length-1;i>=0;i--){
     let b=bul[i];b.y-=12;
     if(b.y<0){bul.splice(i,1);continue;}
     cx.fillRect(b.x-2,b.y-10,4,12);
-    if(boss&&Math.abs(b.x-boss.x)<48&&Math.abs(b.y-boss.y)<20){
+    if(boss&&Math.abs(b.x-boss.x)<48&&Math.abs(b.y-boss.y)<26){
       bul.splice(i,1);boss.hp--;
+      spawnParts(b.x,b.y,"#ff3366",3);
       if(boss.hp<=0){
+        spawnParts(boss.x,boss.y,"#ef4444",30);
+        spawnParts(boss.x,boss.y,"#facc15",20);
         boss=null;ebul=[];
         if(mode==="lvl"){
           pr.coins+=lvl*50;
@@ -257,6 +396,7 @@ function loop(){
         bul.splice(i,1);e.hp--;
         if(e.hp<=0){
           sc+=20;kills++;
+          spawnParts(e.x,e.y,"#f97316",8);
           if(Math.random()<0.5)cns.push({x:e.x,y:e.y});
           enm.splice(j,1);
         }
@@ -267,29 +407,40 @@ function loop(){
   cx.fillStyle="#ff3366";
   for(let i=ebul.length-1;i>=0;i--){
     let b=ebul[i];b.y+=6;
+    cx.shadowColor="#ff3366";cx.shadowBlur=8;
     cx.beginPath();cx.arc(b.x,b.y,5,0,7);cx.fill();
+    cx.shadowBlur=0;
     if(b.y>cv.height)ebul.splice(i,1);
     else if(Math.abs(b.x-px)<18&&Math.abs(b.y-py)<18){ebul.splice(i,1);hp--;}
   }
   for(let i=enm.length-1;i>=0;i--){
     let e=enm[i];e.y+=e.sp;
     cx.fillStyle="#f97316";cx.beginPath();cx.arc(e.x,e.y,14,0,7);cx.fill();
+    cx.strokeStyle="#fdba74";cx.lineWidth=2;cx.stroke();
+    // "глаз" врага
+    cx.fillStyle="#fff";cx.beginPath();cx.arc(e.x,e.y,5,0,7);cx.fill();
+    cx.fillStyle="#000";cx.beginPath();cx.arc(e.x,e.y,2.5,0,7);cx.fill();
     if(e.y>cv.height)enm.splice(i,1);
     else if(Math.abs(e.x-px)<22&&Math.abs(e.y-py)<22){enm.splice(i,1);hp--;}
   }
   for(let i=cns.length-1;i>=0;i--){
     let c=cns[i];c.y+=4;
+    cx.shadowColor="#facc15";cx.shadowBlur=12;
     cx.fillStyle="#facc15";cx.beginPath();cx.arc(c.x,c.y,8,0,7);cx.fill();
+    cx.shadowBlur=0;
     if(c.y>cv.height)cns.splice(i,1);
     else if(Math.abs(c.x-px)<22&&Math.abs(c.y-py)<22){pr.coins+=15;cns.splice(i,1);}
   }
-  cx.fillStyle=s[2];cx.beginPath();
-  cx.moveTo(px,py-22);cx.lineTo(px-18,py+16);cx.lineTo(px,py+7);cx.lineTo(px+18,py+16);
-  cx.closePath();cx.fill();cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.stroke();
+  drawParts();
+  // След от движения (для наклона)
+  let ang=0;
+  drawPlayer(px,py,s,ang);
+  // HUD
   cx.fillStyle="#fff";cx.font="bold 14px Arial";
   cx.fillText((mode==="lvl"?"Ур."+lvl:"Волна "+wave)+" | "+pr.coins+" 🟡 | "+"♥".repeat(Math.max(0,hp)),12,26);
   if(hp<=0){
-    run=0;if(mode==="inf")pr.best=Math.max(pr.best,sc);save();
+    run=0;spawnParts(px,py,s[2],25);
+    if(mode==="inf")pr.best=Math.max(pr.best,sc);save();
     document.getElementById("endTit").innerText="ПОРАЖЕНИЕ";
     document.getElementById("endTit").style.color="#ff3366";
     document.getElementById("endTxt").innerText="Монеты: "+pr.coins+" 🟡";
@@ -298,7 +449,7 @@ function loop(){
     document.getElementById("endOv").classList.remove("hide");
     return;
   }
-  requestAnimationFrame(loop);
+  requestAnimationFrame(()=>loop(myRun));
 }
 go("mScr");
 </script>
