@@ -40,86 +40,74 @@ canvas{display:block;touch-action:none}
 </head>
 <body>
 <div id="mScr" class="scr">
-  <h1>SPACE DEFENDER</h1>
-  <div class="st" id="mSt"></div>
-  <div class="prev" id="mPrev"></div>
-  <div id="mSh" style="margin-bottom:14px;font-weight:bold;font-size:14px"></div>
-  <button class="btn g" onclick="showLvls()">🚀 УРОВНИ (1–10)</button>
-  <button class="btn p" onclick="play('inf',1)">♾️ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
-  <button class="btn o" onclick="go('cScr')">🎰 КЕЙСЫ (100 🟡)</button>
-  <button class="btn b" id="mInv" onclick="showInv()">🎒 ИНВЕНТАРЬ</button>
-  <button class="btn" style="background:#eab308" id="mQuest" onclick="showQuests()">📅 ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</button>
+<h1>SPACE DEFENDER</h1>
+<div class="st" id="mSt"></div>
+<div class="prev" id="mPrev"></div>
+<div id="mSh" style="margin-bottom:14px;font-weight:bold;font-size:14px"></div>
+<button class="btn g" onclick="showLvls()">🚀 УРОВНИ (1–10)</button>
+<button class="btn p" onclick="play('inf',1)">♾️ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
+<button class="btn o" onclick="go('cScr')">🎰 КЕЙСЫ (100 🟡)</button>
+<button class="btn b" id="mInv" onclick="showInv()">🎒 ИНВЕНТАРЬ</button>
+<button class="btn" style="background:#eab308" id="mQuest" onclick="showQuests()">📅 ЗАДАНИЯ</button>
 </div>
 <div id="lScr" class="scr hide">
-  <h1 style="color:#22c55e">ВЫБОР УРОВНЯ</h1>
-  <div class="st" id="lSt"></div>
-  <div class="grid" id="lGrid"></div>
-  <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
+<h1 style="color:#22c55e">ВЫБОР УРОВНЯ</h1>
+<div class="st" id="lSt"></div>
+<div class="grid" id="lGrid"></div>
+<button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
 </div>
 <div id="cScr" class="scr hide">
-  <h1 style="color:#facc15">РУЛЕТКА КОРАБЛЕЙ</h1>
-  <div class="st" id="cSt"></div>
-  <div class="rwrap"><div class="ptr"></div><div class="strip" id="strip"></div></div>
-  <div class="msg" id="msg">Крути рулетку и выбивай редкие корабли!</div>
-  <button class="btn o" onclick="spin()">🎰 КРУТИТЬ ЗА 100 🟡</button>
-  <button class="btn b" onclick="showInv()">🎒 ИНВЕНТАРЬ</button>
-  <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
+<h1 style="color:#facc15">РУЛЕТКА КОРАБЛЕЙ</h1>
+<div class="st" id="cSt"></div>
+<div class="rwrap"><div class="ptr"></div><div class="strip" id="strip"></div></div>
+<div class="msg" id="msg">Крути рулетку!</div>
+<button class="btn o" onclick="spin()">🎰 КРУТИТЬ ЗА 100 🟡</button>
+<button class="btn b" onclick="showInv()">🎒 ИНВЕНТАРЬ</button>
+<button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
 </div>
 <div id="iScr" class="scr hide">
-  <h1 style="color:#38bdf8">ИНВЕНТАРЬ</h1>
-  <div class="st" id="iSt"></div>
-  <div id="iList" style="width:100%;margin-bottom:10px"></div>
-  <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
+<h1 style="color:#38bdf8">ИНВЕНТАРЬ</h1>
+<div class="st" id="iSt"></div>
+<div id="iList" style="width:100%;margin-bottom:10px"></div>
+<button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
 </div>
 <div id="qScr" class="scr hide">
-  <h1 style="color:#eab308">ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</h1>
-  <div class="st" id="qSt"></div>
-  <div id="qList" style="width:100%;margin-bottom:10px"></div>
-  <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
+<h1 style="color:#eab308">ЗАДАНИЯ</h1>
+<div class="st" id="qSt"></div>
+<div id="qList" style="width:100%;margin-bottom:10px"></div>
+<button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
 </div>
 <div id="gScr" class="hide" style="position:relative;width:100vw;height:100vh;height:100dvh;max-width:440px">
-  <button class="exit" onclick="go('mScr')">🚪 ВЫЙТИ</button>
-  <canvas id="cv"></canvas>
-  <div id="endOv" class="ov hide">
-    <h1 id="endTit"></h1>
-    <div id="endTxt" style="margin:14px 0;font-size:16px"></div>
-    <button class="btn g" id="endBtn">ДАЛЕЕ</button>
-    <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
-  </div>
+<button class="exit" onclick="go('mScr')">🚪 ВЫЙТИ</button>
+<canvas id="cv"></canvas>
+<div id="endOv" class="ov hide">
+<h1 id="endTit"></h1>
+<div id="endTxt" style="margin:14px 0;font-size:16px"></div>
+<button class="btn g" id="endBtn">ДАЛЕЕ</button>
+<button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
+</div>
 </div>
 <div class="ver">v1.5.0</div>
 <script>
 const SH=[
-["Тихий Ветер","Обычный","#94a3b8","#38bdf8",3,25,20],
-["Пыльца","Обычный","#94a3b8","#38bdf8",3,25,18],
+["Тихий Ветер","Обычный","#94a3b8","#38bdf8",3,25,25],
+["Пыльца","Обычный","#94a3b8","#38bdf8",3,25,20],
 ["Сонный Луч","Обычный","#94a3b8","#38bdf8",3,25,16],
-["Мшистый Клык","Обычный","#94a3b8","#38bdf8",3,25,14],
 ["Ржавый Вихрь","Обычный","#94a3b8","#38bdf8",3,25,12],
-["Серый Пилигрим","Редкий","#3b82f6","#60a5fa",4,60,10],
-["Лунный Осколок","Редкий","#3b82f6","#60a5fa",4,60,9],
-["Гулкий Шёпот","Редкий","#3b82f6","#60a5fa",4,60,8],
-["Туманный Клинок","Редкий","#3b82f6","#60a5fa",4,60,7],
-["Хрустальный Ветер","Редкий","#3b82f6","#60a5fa",4,60,6],
-["Пламенный Зов","Сверхредкий","#06b6d4","#22d3ee",5,110,5],
-["Ледяной Пульс","Сверхредкий","#06b6d4","#22d3ee",5,110,4.5],
-["Грозовой Клык","Сверхредкий","#06b6d4","#22d3ee",5,110,4],
-["Теневой Шторм","Сверхредкий","#06b6d4","#22d3ee",5,110,3.5],
-["Золотая Искра","Эпический","#a855f7","#e879f9",6,200,3],
-["Багровый Вихрь","Эпический","#a855f7","#e879f9",6,200,2.5],
-["Кристальный Жнец","Эпический","#a855f7","#e879f9",6,200,2],
-["Ночной Странник","Эпический","#a855f7","#e879f9",6,200,1.5],
-["Звёздный Пилигрим","Мифический","#f43f5e","#fda4af",7,380,1.2],
-["Лунный Жнец","Мифический","#f43f5e","#fda4af",7,380,1],
-["Пламенный Страж","Мифический","#f43f5e","#fda4af",7,380,0.8],
-["Небесный Титан","Легендарный","#facc15","#fef08a",8,750,0.5],
-["Владыка Тумана","Легендарный","#facc15","#fef08a",8,750,0.4],
-["Хранитель Бездны","Тайный","#ff0055","#ff80aa",9,1500,0.3]
+["Лунный Осколок","Редкий","#3b82f6","#60a5fa",4,60,12],
+["Гулкий Шёпот","Редкий","#3b82f6","#60a5fa",4,60,10],
+["Туманный Клинок","Редкий","#3b82f6","#60a5fa",4,60,8],
+["Пламенный Зов","Сверхредкий","#06b6d4","#22d3ee",5,110,6],
+["Ледяной Пульс","Сверхредкий","#06b6d4","#22d3ee",5,110,5],
+["Золотая Искра","Эпический","#a855f7","#e879f9",6,200,4],
+["Багровый Вихрь","Эпический","#a855f7","#e879f9",6,200,3],
+["Звёздный Пилигрим","Мифический","#f43f5e","#fda4af",7,380,2],
+["Небесный Титан","Легендарный","#facc15","#fef08a",8,750,1],
+["Хранитель Бездны","Тайный","#ff0055","#ff80aa",9,1500,0.5]
 ];
 let pr={coins:150,inv:[0],eq:0,best:0,maxLvl:1,quests:null};
 try{let sv=JSON.parse(localStorage.getItem("sd_save_v2"));if(sv&&typeof sv==="object")pr=Object.assign(pr,sv);}catch(e){}
-if(!pr.maxLvl)pr.maxLvl=1;
-if(!pr.inv||!pr.inv.length)pr.inv=[0];
-if(!SH[pr.eq])pr.eq=0;
+if(!pr.maxLvl)pr.maxLvl=1;if(!pr.inv||!pr.inv.length)pr.inv=[0];if(!SH[pr.eq])pr.eq=0;
 let spn=0,run=0,runId=0,mode="inf",lvl=1,kills=0,wave=1,boss=null;
 let px=180,py=500,hp=3,sc=0,tk=0,bul=[],ebul=[],enm=[],cns=[],parts=[],lasers=[];
 const cv=document.getElementById("cv"),cx=cv.getContext("2d");
@@ -155,10 +143,10 @@ function shipSVG(s){return '<g><polygon points="0,-26 -20,18 0,8 20,18" fill="'+
 function roll(){let r=Math.random()*100,a=0;for(let i=0;i<SH.length;i++){a+=SH[i][6];if(r<=a)return i;}return 0;}
 function spin(){
 if(spn)return;
-if(pr.inv.length>=8){document.getElementById("msg").innerText="Инвентарь полон (8/8)! Продай лишнее.";return;}
+if(pr.inv.length>=8){document.getElementById("msg").innerText="Инвентарь полон!";return;}
 if(pr.coins<100){document.getElementById("msg").innerText="Мало монет!";return;}
 pr.coins-=100;spn=1;go("cScr");qProg("case",1);
-document.getElementById("msg").innerText="Открытие кейса...";
+document.getElementById("msg").innerText="Открытие...";
 let st=document.getElementById("strip"),arr=[];
 st.style.transition="none";st.style.transform="translateX(0)";st.innerHTML="";
 for(let i=0;i<40;i++){let id=roll();arr.push(id);let s=SH[id];
@@ -166,7 +154,7 @@ st.innerHTML+='<div class="card" style="border-color:'+s[2]+'"><b style="font-si
 let wi=34,wid=arr[wi],w=document.querySelector(".rwrap").offsetWidth;
 let off=(wi*118)+59-(w/2)+(Math.random()*40-20);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{st.style.transition="transform 3.5s cubic-bezier(.12,.85,.22,1)";st.style.transform="translateX(-"+off+"px)";}));
-setTimeout(()=>{spn=0;pr.inv.push(wid);go("cScr");let s=SH[wid];document.getElementById("msg").innerHTML='ВЫПАЛО: <span style="color:'+s[2]+'">'+s[0]+' ('+s[1]+')</span>';},3600);
+setTimeout(()=>{spn=0;pr.inv.push(wid);go("cScr");let s=SH[wid];document.getElementById("msg").innerHTML='ВЫПАЛО: <span style="color:'+s[2]+'">'+s[0]+'</span>';},3600);
 }
 function showLvls(){
 if(spn)return;go("lScr");
@@ -188,12 +176,12 @@ l.innerHTML+='<div class="item" style="border-color:'+(isEq?"#22c55e":s[2])+'"><
 function sell(i,p){if(pr.inv.length>1){pr.inv.splice(i,1);pr.coins+=p;if(!pr.inv.includes(pr.eq))pr.eq=pr.inv[0];showInv();}}
 function showQuests(){
 if(spn)return;go("qScr");let q=checkQ();
-document.getElementById("qSt").innerText="Сброс через: "+tMid()+" | Выполнено: "+q.list.filter(x=>x.claimed).length+"/3";
+document.getElementById("qSt").innerText="Сброс через: "+tMid();
 let l=document.getElementById("qList");l.innerHTML="";
 q.list.forEach((x,i)=>{let done=x.cur>=x.n,cl=x.claimed,pct=Math.min(100,Math.round(x.cur/x.n*100));
 l.innerHTML+='<div class="quest '+(cl?"done":"")+'"><div class="qhead"><b>'+x.icon+' '+x.text+'</b>'+
-(cl?'<span style="color:#22c55e;font-weight:bold">✅ ПОЛУЧЕНО</span>':
-done?'<button class="qbtn ok" onclick="claimQuest('+i+')">ЗАБРАТЬ +'+x.rew+'🟡</button>':
+(cl?'<span style="color:#22c55e;font-weight:bold">✅</span>':
+done?'<button class="qbtn ok" onclick="claimQuest('+i+')">+'+x.rew+'🟡</button>':
 '<span style="color:#94a3b8;font-size:11px">'+x.cur+'/'+x.n+'</span>')+
 '</div><div class="qbar"><div class="qfill" style="width:'+pct+'%"></div></div></div>';});
 }
@@ -269,5 +257,29 @@ cx.strokeStyle="#fff";cx.lineWidth=1;cx.strokeRect(cv.width/2-70,46,140,10);
 cx.fillStyle="#fff";cx.font="bold 10px Arial";cx.fillText("БОСС",cv.width/2-70,42);
 }
 cx.fillStyle=s[3];
-for(let i=bul.length-1;i>=0;i--){let b=bul[i];b.y-=12;if(b.y<0){bul.splice(i,1);continue;}cx.fillRect(b.x-2,b.y-10,4,12);
-if(boss&&Math.abs(b.x-boss.x)<48&&Math.abs(b.y-boss.y)<26){bul.splice(i
+for(let i=bul.length-1;i>=0;i--){
+let b=bul[i];b.y-=12;if(b.y<0){bul.splice(i,1);continue;}
+cx.fillRect(b.x-2,b.y-10,4,12);
+if(boss&&Math.abs(b.x-boss.x)<48&&Math.abs(b.y-boss.y)<26){
+bul.splice(i,1);boss.hp--;spawnParts(b.x,b.y,"#ff3366",3);
+if(boss.hp<=0){
+spawnParts(boss.x,boss.y,"#ef4444",30);spawnParts(boss.x,boss.y,"#facc15",20);
+boss=null;ebul=[];lasers=[];qProg("boss",1);
+if(mode==="lvl"){
+pr.coins+=lvl*50;qProg("lvl",1);
+if(lvl===pr.maxLvl&&pr.maxLvl<10)pr.maxLvl++;
+save();run=0;
+document.getElementById("endTit").innerText="ПОБЕДА!";
+document.getElementById("endTit").style.color="#22c55e";
+document.getElementById("endTxt").innerText="Ур. "+lvl+" пройден! +"+(lvl*50)+" 🟡";
+let eb=document.getElementById("endBtn");
+eb.innerText=lvl<10?"СЛЕДУЮЩИЙ":"В МЕНЮ";
+eb.onclick=()=>lvl<10?play("lvl",lvl+1):go("mScr");
+document.getElementById("endOv").classList.remove("hide");return;
+}else{pr.coins+=60;qProg("coins",60);sc+=200;wave++;kills=0;}
+}
+continue;
+}
+for(let j=enm.length-1;j>=0;j--){
+let e=enm[j];
+if(Math.abs(b.x-e.x)<18&&Math.
