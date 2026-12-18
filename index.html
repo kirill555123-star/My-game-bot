@@ -87,7 +87,7 @@ canvas{display:block;touch-action:none}
 <button class="btn d" onclick="go('mScr')">◀ В МЕНЮ</button>
 </div>
 </div>
-<div class="ver">v1.5.1</div>
+<div class="ver">v1.5.2</div>
 <script>
 const SH=[
 ["Тихий Ветер","Обычный","#94a3b8","#38bdf8",3,25,25],
@@ -173,7 +173,7 @@ let bE=isEq?'<span style="color:#22c55e;font-size:11px">В БОЮ</span>':'<butt
 let bS=pr.inv.length>1?'<button class="sbtn" style="background:#b91c1c" onclick="sell('+idx+','+s[5]+')">+'+s[5]+'🟡</button>':"";
 l.innerHTML+='<div class="item" style="border-color:'+(isEq?"#22c55e":s[2])+'"><div><b>'+s[0]+' '+"♥".repeat(s[4])+'</b><div style="color:'+s[2]+';font-size:11px">'+s[1]+'</div></div><div>'+bE+bS+'</div></div>';});
 }
-function sell(i,p){if(pr.inv.length>1){pr.inv.splice(i,1);pr.coins+=p;if(!pr.inv.includes(pr.eq))pr.eq=pr.inv[0];showInv();}}
+function sell(i,p){if(pr.inv.length>1){let r=pr.inv[i];pr.inv.splice(i,1);pr.coins+=p;if(r===pr.eq)pr.eq=pr.inv[0];showInv();}}
 function showQuests(){
 if(spn)return;go("qScr");let q=checkQ();
 document.getElementById("qSt").innerText="Сброс через: "+tMid();
@@ -187,8 +187,7 @@ done?'<button class="qbtn ok" onclick="claimQuest('+i+')">+'+x.rew+'🟡</button
 }
 function claimQuest(i){let q=checkQ(),x=q.list[i];if(x.cur>=x.n&&!x.claimed){x.claimed=true;pr.coins+=x.rew;save();showQuests();}}
 cv.addEventListener("touchmove",e=>{e.preventDefault();let r=cv.getBoundingClientRect();px=Math.max(20,Math.min(cv.width-20,e.touches[0].clientX-r.left));},{passive:false});
-cv.addEventListener("mousemove",e=>{if(e.buttons){let r=cv.getBoundingClientRect();px=Math.max(20,Math.min(cv.width-20,e.clientX-r.left));}});
-function drawPlayer(x,y,s){
+cv.addEventListener("mousemove",e=>{if(e.buttons){let r=cv.getBoundingClientRect();px=Math.max(20,Math.min(cv.width-20,e.clientX-r.left));}});function drawPlayer(x,y,s){
 cx.save();cx.translate(x,y);cx.shadowColor=s[3];cx.shadowBlur=14;
 cx.fillStyle=s[3];cx.beginPath();cx.moveTo(-22,14);cx.lineTo(-30,26);cx.lineTo(-12,20);cx.closePath();cx.fill();
 cx.beginPath();cx.moveTo(22,14);cx.lineTo(30,26);cx.lineTo(12,20);cx.closePath();cx.fill();
@@ -229,7 +228,7 @@ else if(l.life>0){let a=Math.min(1,l.life/8);cx.globalAlpha=a;let g=cx.createLin
 function updateLaser(l){if(l.warning>0){l.warning--;return;}if(l.life>0){l.life--;if(Math.abs(px-l.x)<l.w+14&&py>l.y){if(l.lastHit!==tk){hp--;l.lastHit=tk;}}return;}}
 function play(m,l){
 mode=m;lvl=l;go("gScr");document.getElementById("endOv").classList.add("hide");
-cv.width=Math.min(innerWidth,440);cv.height=innerHeight;
+cv.width=Math.min(innerWidth,440);cv.height=document.getElementById("gScr").clientHeight;
 let s=SH[pr.eq]||SH[0];px=cv.width/2;py=cv.height-80;hp=s[4];sc=0;tk=0;kills=0;wave=1;
 boss=null;bul=[];ebul=[];enm=[];cns=[];parts=[];lasers=[];run=1;runId++;
 const myRun=runId;requestAnimationFrame(()=>loop(myRun));
@@ -277,107 +276,14 @@ eb.innerText=lvl<10?"СЛЕДУЮЩИЙ":"В МЕНЮ";
 eb.onclick=()=>lvl<10?play("lvl",lvl+1):go("mScr");
 document.getElementById("endOv").classList.remove("hide");return;
 }else{
-pr.coins+=60;qProg(}else{
 pr.coins+=60;qProg("coins",60);sc+=60;wave++;kills=0;save();
 }
 }
 }
 }
-
-// враги
 for(let i=enm.length-1;i>=0;i--){
 let e=enm[i];e.y+=e.sp;
 if(e.y>cv.height+20){enm.splice(i,1);continue;}
 cx.save();cx.translate(e.x,e.y);
 cx.shadowColor="#ef4444";cx.shadowBlur=10;cx.fillStyle="#b91c1c";
-cx.beginPath();cx.moveTo(0,12);cx.lineTo(-11,-8);cx.lineTo(0,-2);cx.lineTo(11,-8);cx.closePath();cx.fill();
-cx.strokeStyle="#fca5a5";cx.lineWidth=1.5;cx.stroke();
-cx.fillStyle="#facc15";cx.beginPath();cx.arc(0,0,3,0,Math.PI*2);cx.fill();
-cx.restore();
-
-if(Math.abs(e.x-px)<20&&Math.abs(e.y-py)<20){
-spawnParts(e.x,e.y,"#ef4444",10);enm.splice(i,1);
-if(tk-(e.lastHit||0)>30){hp--;e.lastHit=tk;}
-continue;
-}
-let hit=false;
-for(let j=bul.length-1;j>=0;j--){
-let b=bul[j];
-if(Math.abs(b.x-e.x)<14&&Math.abs(b.y-e.y)<14){
-bul.splice(j,1);e.hp--;spawnParts(b.x,b.y,"#ff3366",3);hit=true;
-if(e.hp<=0){
-spawnParts(e.x,e.y,"#ef4444",12);
-cns.push({x:e.x,y:e.y,vy:-2,life:40});
-sc+=10;kills++;qProg("kills",1);
-enm.splice(i,1);
-}else hit=false;
-break;
-}
-}
-}
-
-// вражеские пули
-cx.fillStyle="#facc15";
-for(let i=ebul.length-1;i>=0;i--){
-let b=ebul[i];b.y+=7;
-if(b.y>cv.height+10){ebul.splice(i,1);continue;}
-cx.shadowColor="#facc15";cx.shadowBlur=8;
-cx.beginPath();cx.arc(b.x,b.y,4,0,Math.PI*2);cx.fill();cx.shadowBlur=0;
-if(Math.abs(b.x-px)<16&&Math.abs(b.y-py)<16){
-ebul.splice(i,1);hp--;spawnParts(px,py,"#ff3366",10);
-}
-}
-
-// лазеры
-for(let i=lasers.length-1;i>=0;i--){
-let l=lasers[i];
-if(l.warning>0){l.warning--;if(l.warning===0)l.life=14;drawLaser(l);continue;}
-if(l.life>0){l.life--;updateLaser(l);drawLaser(l);if(l.life<=0)lasers.splice(i,1);continue;}
-lasers.splice(i,1);
-}
-
-// монеты
-for(let i=cns.length-1;i>=0;i--){
-let c=cns[i];c.y+=c.vy;c.vy*=0.96;c.life--;
-if(c.life<=0){cns.splice(i,1);continue;}
-cx.save();cx.globalAlpha=Math.min(1,c.life/20);
-cx.shadowColor="#facc15";cx.shadowBlur=10;cx.fillStyle="#facc15";
-cx.beginPath();cx.arc(c.x,c.y,5,0,Math.PI*2);cx.fill();
-cx.restore();
-if(Math.abs(c.x-px)<22&&Math.abs(c.y-py)<22){
-cns.splice(i,1);pr.coins+=5;qProg("coins",5);sc+=5;save();
-}
-}
-
-drawParts();
-drawPlayer(px,py,s);
-
-// HUD
-cx.fillStyle="#fff";cx.font="bold 14px Arial";cx.textAlign="left";
-cx.fillText("♥".repeat(Math.max(0,hp)),12,24);
-cx.fillText("SC: "+sc,12,44);
-cx.fillStyle="#facc15";
-cx.fillText("🟡 "+pr.coins,12,64);
-cx.fillStyle="#94a3b8";cx.font="11px Arial";
-cx.fillText(mode==="lvl"?("Ур. "+lvl):("Волна "+wave),cv.width-90,24);
-cx.textAlign="left";
-
-// game over
-if(hp<=0){
-run=0;spawnParts(px,py,"#38bdf8",30);
-if(sc>pr.best){pr.best=sc;save();}
-document.getElementById("endTit").innerText="ПОРАЖЕНИЕ";
-document.getElementById("endTit").style.color="#ef4444";
-document.getElementById("endTxt").innerText="Счёт: "+sc+" | Рекорд: "+pr.best;
-let eb=document.getElementById("endBtn");
-eb.innerText="ЕЩЁ РАЗ";
-eb.onclick=()=>play(mode,lvl);
-document.getElementById("endOv").classList.remove("hide");
-return;
-}
-
-requestAnimationFrame(()=>loop(myRun));
-}
-</script>
-</body>
-</html>
+cx.beginPath();cx.moveTo
