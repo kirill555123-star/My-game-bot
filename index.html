@@ -8,7 +8,8 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial;user-select:none}
 body{background:#070913;color:#fff;display:flex;flex-direction:column;align-items:center;overflow:hidden}
 .scr{width:100%;max-width:440px;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px;overflow-y:auto}
-h1{color:#00d2ff;font-size:22px;margin:8px 0}.st{font-size:14px;font-weight:bold;color:#facc15;margin-bottom:12px}
+h1{color:#00d2ff;font-size:22px;margin:8px 0}
+.st{font-size:14px;font-weight:bold;color:#facc15;margin-bottom:12px}
 .btn{width:100%;max-width:320px;padding:12px;border:none;border-radius:8px;color:#fff;font-size:14px;font-weight:bold;margin-bottom:9px;cursor:pointer}
 .g{background:#16a34a}.p{background:#9333ea}.o{background:#ea580c}.b{background:#2563eb}.d{background:#334155}.r{background:#dc2626}
 .rwrap{position:relative;width:100%;height:115px;background:#0f172a;border:2px solid #facc15;border-radius:10px;overflow:hidden;margin-bottom:12px;flex-shrink:0}
@@ -16,20 +17,28 @@ h1{color:#00d2ff;font-size:22px;margin:8px 0}.st{font-size:14px;font-weight:bold
 .strip{display:flex;align-items:center;height:100%}
 .card{min-width:110px;height:92px;margin:0 4px;background:#1e293b;border:2px solid #94a3b8;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4px;font-size:10px}
 .msg{min-height:36px;color:#00ffcc;font-weight:bold;font-size:13px;text-align:center;margin-bottom:10px}
-.hide{display:none!important}canvas{display:block;touch-action:none}
+.hide{display:none!important}
+canvas{display:block;touch-action:none}
 .ov{position:absolute;inset:0;background:rgba(7,9,19,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;z-index:10;text-align:center}
 #gScr{position:relative;width:100vw;height:100vh;height:100dvh;max-width:440px}
 .exit{position:absolute;top:10px;right:10px;background:#dc2626;border:1px solid #fff;border-radius:6px;padding:6px 10px;color:#fff;font-weight:bold;z-index:5;cursor:pointer}
 .quest,.si{width:100%;background:#0f172a;border:2px solid #334155;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px}
 .quest.done{border-color:#22c55e;background:#052e16}
-.qhead,.si{display:flex;justify-content:space-between;align-items:center}.qhead{margin-bottom:6px}
-.qbar{height:8px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:6px}.qfill{height:100%;background:#38bdf8}.quest.done .qfill{background:#22c55e}
+.qhead,.si{display:flex;justify-content:space-between;align-items:center}
+.qhead{margin-bottom:6px}
+.qbar{height:8px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:6px}
+.qfill{height:100%;background:#38bdf8}
+.quest.done .qfill{background:#22c55e}
 .qbtn,.bbtn{border:none;color:#fff;padding:6px 10px;border-radius:6px;font-weight:bold;font-size:11px;cursor:pointer;background:#16a34a;white-space:nowrap}
 .bbtn:disabled{background:#334155;color:#64748b}
-.si b{display:block}.si small{color:#94a3b8}.tabs{display:flex;gap:6px;margin-bottom:10px;width:100%}
-.tab{flex:1;padding:8px;border:none;border-radius:6px;background:#1e293b;color:#94a3b8;font-weight:bold;font-size:12px;cursor:pointer}.tab.on{background:#2563eb;color:#fff}
+.si b{display:block}
+.si small{color:#94a3b8}
+.tabs{display:flex;gap:6px;margin-bottom:10px;width:100%}
+.tab{flex:1;padding:8px;border:none;border-radius:6px;background:#1e293b;color:#94a3b8;font-weight:bold;font-size:12px;cursor:pointer}
+.tab.on{background:#2563eb;color:#fff}
 #evt{position:fixed;z-index:50;width:64px;height:64px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:30px;cursor:pointer;background:radial-gradient(circle,#fff59d,#facc15 60%,#b45309);box-shadow:0 0 20px #facc15;animation:pulse .6s infinite alternate;user-select:none}
-#evt.on{display:flex}@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.15)}}
+#evt.on{display:flex}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.15)}}
 .evtF{position:fixed;z-index:51;color:#facc15;font-weight:bold;font-size:18px;text-shadow:0 0 6px #000;pointer-events:none;animation:fly 1s forwards}
 @keyframes fly{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
 .adm{width:100%;max-width:340px;background:#0f172a;border:2px solid #facc15;border-radius:10px;padding:12px;margin-top:10px}
@@ -134,10 +143,14 @@ const IT=[
 ];
 let pr={coins:150,inv:[0],eq:0,best:0,lvl:1,quests:null,up:{dmg:0,rate:0,hp:0,speed:0,double:0},permHp:0,evt:{got:0,miss:0}};
 try{let s=JSON.parse(localStorage.getItem("sd3"));if(s)pr=Object.assign(pr,s)}catch(e){}
-if(!pr.inv?.length)pr.inv=[0];if(!SH[pr.eq])pr.eq=0;
-if(!pr.up)pr.up={dmg:0,rate:0,hp:0,speed:0,double:0};pr.permHp=pr.permHp||0;
+if(!pr.inv?.length)pr.inv=[0];
+if(!SH[pr.eq])pr.eq=0;
+if(!pr.up)pr.up={dmg:0,rate:0,hp:0,speed:0,double:0};
+pr.permHp=pr.permHp||0;
 if(!pr.evt)pr.evt={got:0,miss:0};
-const save=()=>localStorage.setItem("sd3",JSON.stringify(pr));const QP=[
+const save=()=>localStorage.setItem("sd3",JSON.stringify(pr));
+
+const QP=[
 {id:"kills",t:"Убей {n}",n:[15,25,40],r:[40,70,100],i:"💀"},
 {id:"boss",t:"Победи {n} боссов",n:[1,2,3],r:[60,100,150],i:"👾"},
 {id:"lvl",t:"Пройди {n} ур.",n:[1,2,3],r:[50,90,130],i:"🚀"},
@@ -161,8 +174,7 @@ function go(id){
   let q=checkQ(),dc=q.list.filter(x=>x.cur>=x.n&&!x.claimed).length;
   document.getElementById("mQuest").innerText="📅 ЗАДАНИЯ"+(dc?" ("+dc+" ✔)":"");
   save();
-}
-function showQuests(){
+}function showQuests(){
   if(spn)return; go("qScr"); let q=checkQ();
   document.getElementById("qSt").innerText="Сброс через: "+tMid();
   let l=document.getElementById("qList"); l.innerHTML="";
@@ -326,4 +338,6 @@ function loop(){
           pr.coins+=lvlCur*50;qProg("lvl",1);
           if(lvlCur===pr.lvl&&pr.lvl<10)pr.lvl++;
           pr.best=Math.max(pr.best,sc);save();run=0;
-          document.getElementById
+          document.getElementById("ovT").innerText="ПОБЕДА!";document.getElementById("ovT").style.color="#22c55e";
+          document.getElementById("ovX").innerText="Ур. "+lvlCur+" пройден! +"+(lvlCur*50)+" 🟡";
+          document.getElementById("ov").classList.remove("hide");
