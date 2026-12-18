@@ -277,4 +277,107 @@ eb.innerText=lvl<10?"СЛЕДУЮЩИЙ":"В МЕНЮ";
 eb.onclick=()=>lvl<10?play("lvl",lvl+1):go("mScr");
 document.getElementById("endOv").classList.remove("hide");return;
 }else{
-pr.coins+=60;qProg(
+pr.coins+=60;qProg(}else{
+pr.coins+=60;qProg("coins",60);sc+=60;wave++;kills=0;save();
+}
+}
+}
+}
+
+// враги
+for(let i=enm.length-1;i>=0;i--){
+let e=enm[i];e.y+=e.sp;
+if(e.y>cv.height+20){enm.splice(i,1);continue;}
+cx.save();cx.translate(e.x,e.y);
+cx.shadowColor="#ef4444";cx.shadowBlur=10;cx.fillStyle="#b91c1c";
+cx.beginPath();cx.moveTo(0,12);cx.lineTo(-11,-8);cx.lineTo(0,-2);cx.lineTo(11,-8);cx.closePath();cx.fill();
+cx.strokeStyle="#fca5a5";cx.lineWidth=1.5;cx.stroke();
+cx.fillStyle="#facc15";cx.beginPath();cx.arc(0,0,3,0,Math.PI*2);cx.fill();
+cx.restore();
+
+if(Math.abs(e.x-px)<20&&Math.abs(e.y-py)<20){
+spawnParts(e.x,e.y,"#ef4444",10);enm.splice(i,1);
+if(tk-(e.lastHit||0)>30){hp--;e.lastHit=tk;}
+continue;
+}
+let hit=false;
+for(let j=bul.length-1;j>=0;j--){
+let b=bul[j];
+if(Math.abs(b.x-e.x)<14&&Math.abs(b.y-e.y)<14){
+bul.splice(j,1);e.hp--;spawnParts(b.x,b.y,"#ff3366",3);hit=true;
+if(e.hp<=0){
+spawnParts(e.x,e.y,"#ef4444",12);
+cns.push({x:e.x,y:e.y,vy:-2,life:40});
+sc+=10;kills++;qProg("kills",1);
+enm.splice(i,1);
+}else hit=false;
+break;
+}
+}
+}
+
+// вражеские пули
+cx.fillStyle="#facc15";
+for(let i=ebul.length-1;i>=0;i--){
+let b=ebul[i];b.y+=7;
+if(b.y>cv.height+10){ebul.splice(i,1);continue;}
+cx.shadowColor="#facc15";cx.shadowBlur=8;
+cx.beginPath();cx.arc(b.x,b.y,4,0,Math.PI*2);cx.fill();cx.shadowBlur=0;
+if(Math.abs(b.x-px)<16&&Math.abs(b.y-py)<16){
+ebul.splice(i,1);hp--;spawnParts(px,py,"#ff3366",10);
+}
+}
+
+// лазеры
+for(let i=lasers.length-1;i>=0;i--){
+let l=lasers[i];
+if(l.warning>0){l.warning--;if(l.warning===0)l.life=14;drawLaser(l);continue;}
+if(l.life>0){l.life--;updateLaser(l);drawLaser(l);if(l.life<=0)lasers.splice(i,1);continue;}
+lasers.splice(i,1);
+}
+
+// монеты
+for(let i=cns.length-1;i>=0;i--){
+let c=cns[i];c.y+=c.vy;c.vy*=0.96;c.life--;
+if(c.life<=0){cns.splice(i,1);continue;}
+cx.save();cx.globalAlpha=Math.min(1,c.life/20);
+cx.shadowColor="#facc15";cx.shadowBlur=10;cx.fillStyle="#facc15";
+cx.beginPath();cx.arc(c.x,c.y,5,0,Math.PI*2);cx.fill();
+cx.restore();
+if(Math.abs(c.x-px)<22&&Math.abs(c.y-py)<22){
+cns.splice(i,1);pr.coins+=5;qProg("coins",5);sc+=5;save();
+}
+}
+
+drawParts();
+drawPlayer(px,py,s);
+
+// HUD
+cx.fillStyle="#fff";cx.font="bold 14px Arial";cx.textAlign="left";
+cx.fillText("♥".repeat(Math.max(0,hp)),12,24);
+cx.fillText("SC: "+sc,12,44);
+cx.fillStyle="#facc15";
+cx.fillText("🟡 "+pr.coins,12,64);
+cx.fillStyle="#94a3b8";cx.font="11px Arial";
+cx.fillText(mode==="lvl"?("Ур. "+lvl):("Волна "+wave),cv.width-90,24);
+cx.textAlign="left";
+
+// game over
+if(hp<=0){
+run=0;spawnParts(px,py,"#38bdf8",30);
+if(sc>pr.best){pr.best=sc;save();}
+document.getElementById("endTit").innerText="ПОРАЖЕНИЕ";
+document.getElementById("endTit").style.color="#ef4444";
+document.getElementById("endTxt").innerText="Счёт: "+sc+" | Рекорд: "+pr.best;
+let eb=document.getElementById("endBtn");
+eb.innerText="ЕЩЁ РАЗ";
+eb.onclick=()=>play(mode,lvl);
+document.getElementById("endOv").classList.remove("hide");
+return;
+}
+
+requestAnimationFrame(()=>loop(myRun));
+}
+</script>
+</body>
+</html>
