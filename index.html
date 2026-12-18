@@ -125,7 +125,7 @@ function checkQ(){if(!pr.quests||pr.quests.date!==today()){pr.quests=genQ();save
 function qProg(id,a){let q=checkQ();q.list.forEach(x=>{if(x.id===id&&!x.claimed)x.cur=Math.min(x.n,x.cur+a);});save();}
 function tMid(){let n=new Date(),m=new Date(n);m.setHours(24,0,0,0);let d=Math.floor((m-n)/1000);return Math.floor(d/3600)+"ч "+Math.floor(d%3600/60)+"м";}
 function go(id){
-if(spn)return;run=0;
+if(spn&&id!=="cScr")return;run=0;
 ["mScr","lScr","cScr","iScr","gScr","qScr"].forEach(x=>document.getElementById(x).classList.add("hide"));
 document.getElementById(id).classList.remove("hide");
 let s=SH[pr.eq]||SH[0];
@@ -276,68 +276,5 @@ let eb=document.getElementById("endBtn");
 eb.innerText=lvl<10?"СЛЕДУЮЩИЙ":"В МЕНЮ";
 eb.onclick=()=>lvl<10?play("lvl",lvl+1):go("mScr");
 document.getElementById("endOv").classList.remove("hide");return;
-}else{pr.coins+=60;qProg("coins",60);sc}else{pr.coins+=60;qProg("coins",60);sc+=500;wave++;kills=0;if(sc>pr.best)pr.best=sc;save();}
-}
-continue;
-}
-for(let j=enm.length-1;j>=0;j--){
-let e=enm[j];
-if(Math.abs(b.x-e.x)<18&&Math.abs(b.y-e.y)<18){
-bul.splice(i,1);e.hp--;spawnParts(b.x,b.y,"#38bdf8",4);
-if(e.hp<=0){
-spawnParts(e.x,e.y,"#f97316",12);
-if(Math.random()<0.45)cns.push({x:e.x,y:e.y});
-enm.splice(j,1);kills++;sc+=10;qProg("kills",1);
-if(sc>pr.best)pr.best=sc;
-}
-break;
-}
-}
-}
-for(let i=enm.length-1;i>=0;i--){
-let e=enm[i];e.y+=e.sp;
-if(e.y>cv.height+20){enm.splice(i,1);continue;}
-cx.fillStyle="#f97316";cx.beginPath();cx.moveTo(e.x,e.y+14);cx.lineTo(e.x-14,e.y-12);cx.lineTo(e.x+14,e.y-12);cx.closePath();cx.fill();
-if(Math.abs(px-e.x)<22&&Math.abs(py-e.y)<22){enm.splice(i,1);hp--;spawnParts(px,py,"#ef4444",15);}
-}
-cx.fillStyle="#ff3366";
-for(let i=ebul.length-1;i>=0;i--){
-let b=ebul[i];b.y+=6;if(b.y>cv.height){ebul.splice(i,1);continue;}
-cx.beginPath();cx.arc(b.x,b.y,5,0,Math.PI*2);cx.fill();
-if(Math.abs(px-b.x)<18&&Math.abs(py-b.y)<18){ebul.splice(i,1);hp--;spawnParts(px,py,"#ef4444",10);}
-}
-for(let i=lasers.length-1;i>=0;i--){
-let l=lasers[i];
-if(l.warning===1)l.life=25;
-updateLaser(l);drawLaser(l);
-if(l.warning<=0&&l.life<=0)lasers.splice(i,1);
-}
-for(let i=cns.length-1;i>=0;i--){
-let c=cns[i];c.y+=3;if(c.y>cv.height){cns.splice(i,1);continue;}
-cx.fillStyle="#facc15";cx.beginPath();cx.arc(c.x,c.y,7,0,Math.PI*2);cx.fill();
-cx.fillStyle="#854d0e";cx.font="bold 9px Arial";cx.fillText("$",c.x-3,c.y+3);
-if(Math.abs(px-c.x)<24&&Math.abs(py-c.y)<24){cns.splice(i,1);pr.coins+=5;qProg("coins",5);spawnParts(c.x,c.y,"#facc15",6);}
-}
-drawParts();
-drawPlayer(px,py,s);
-cx.fillStyle="#fff";cx.font="bold 14px Arial";
-cx.fillText("♥".repeat(Math.max(0,hp)),14,24);
-cx.fillText("🟡 "+pr.coins,14,44);
-cx.fillText(mode==="lvl"?"Ур. "+lvl+" ("+kills+"/"+need+")":"Волна "+wave+" • "+sc,14,64);
-if(hp<=0){
-save();run=0;
-document.getElementById("endTit").innerText="ПОРАЖЕНИЕ";
-document.getElementById("endTit").style.color="#ef4444";
-document.getElementById("endTxt").innerText=mode==="lvl"?"Попробуй ещё раз!":"Счёт: "+sc+" | Рекорд: "+pr.best;
-let eb=document.getElementById("endBtn");
-eb.innerText="ЗАНОВО";
-eb.onclick=()=>play(mode,lvl);
-document.getElementById("endOv").classList.remove("hide");return;
-}
-requestAnimationFrame(()=>loop(myRun));
-}
-go("mScr");
-</script>
-</body>
-</html>
-
+}else{
+pr.coins+=60;qProg(
