@@ -264,14 +264,36 @@ function spin(){
   },3600);
 }
 
-const _PH="_h_"+_h("kirill_555"+"_salt");
-function askPass(){
-  let p=prompt("Введите пароль администратора:");
-  if(p!==null && ("_h_"+_h(p+"_salt"))===_PH){
-    const a=document.getElementById("adm");
-    a.style.display=a.style.display==="none"?"block":"none";
-  } else if(p!==null) alert("Неверный пароль!");
+// ===== АДМИН: проверка через SHA-256 =====
+// Это ХЭШ пароля, а не сам пароль. Посчитай свой хэш в консоли браузера (F12 -> Console):
+//
+//   crypto.subtle.digest("SHA-256", new TextEncoder().encode("ТВОЙ_ПАРОЛЬ" + "_salt"))
+//     .then(b => console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")));
+//
+// Полученную 64-символьную строку вставь сюда вместо нулей:
+const ADMIN_HASH = "0000000000000000000000000000000000000000000000000000000000000000";
+
+async function sha256Hex(str){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
 }
+
+async function askPass(){
+  const p = prompt("Введите пароль администратора:");
+  if(p === null) return;
+  try{
+    const h = await sha256Hex(p + "_salt");
+    if(h === ADMIN_HASH){
+      const a = document.getElementById("adm");
+      a.style.display = a.style.display === "none" ? "block" : "none";
+    } else {
+      alert("Неверный пароль!");
+    }
+  } catch(e){
+    alert("Ошибка проверки пароля");
+  }
+}
+
 const evt=document.getElementById("evt");let evA=0;
 function spawnEvent(type){
   if(evA)return; evA=1;
@@ -301,7 +323,9 @@ evt.addEventListener("click",()=>{
   f.style.left=evt.style.left;f.style.top=evt.style.top;document.body.appendChild(f);
   setTimeout(()=>f.remove(),1000);
   evt.classList.remove("on");evA=0;
-});const cv=document.getElementById("cv"),cx=cv.getContext("2d");
+});
+
+const cv=document.getElementById("cv"),cx=cv.getContext("2d");
 let run=0,mode="inf",lvlCur=1,px=0,py=0,hp=3,maxHp=3,sc=0,tk=0,bul=[],enm=[],parts=[],boss=null,kills=0,pw=[],shieldT=0,slowT=0,tripleT=0;
 function start(m){
   mode=m;lvlCur=pr.lvl;
@@ -354,10 +378,33 @@ function loop(){
     cx.beginPath();cx.arc(0,0,30,0,Math.PI*2);cx.stroke();cx.globalAlpha=1;
   }
   cx.shadowColor=s[3];cx.shadowBlur=14;cx.fillStyle=s[2];
+  cx.beginPath();cx.moveTofunction loop(){
+  if(!run)return;
+  tk++;
+  if(slowT>0)slowT--;
+  if(shieldT>0)shieldT--;
+  if(tripleT>0)tripleT--;
+  cx.fillStyle="#070913";cx.fillRect(0,0,cv.width,cv.height);
+  const s=SH[pr.eq]||SH[0],need=mode==="lvl"?lvlCur*8:12;
+
+  if(!boss&&kills<need&&tk%22===0)
+    enm.push({x:20+Math.random()*(cv.width-40),y:-15,hp:2,sp:2+Math.random()*2});
+  if(!boss&&kills>=need&&!enm.length){
+    const bhp=(mode==="lvl"?lvlCur:1)*35;
+    boss={x:cv.width/2,y:90,hp:bhp,max:bhp,ph:0};
+  }
+
+  cx.save();cx.translate(px,py);
+  if(shieldT>0){
+    cx.strokeStyle="#38bdf8";cx.lineWidth=3;cx.globalAlpha=.7;
+    cx.beginPath();cx.arc(0,0,30,0,Math.PI*2);cx.stroke();cx.globalAlpha=1;
+  }
+  cx.shadowColor=s[3];cx.shadowBlur=14;cx.fillStyle=s[2];
   cx.beginPath();cx.moveTo(0,-22);cx.lineTo(-16,14);cx.lineTo(0,6);cx.lineTo(16,14);cx.closePath();cx.fill();
   cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.stroke();
   cx.shadowColor="#ffb700";cx.fillStyle="#ffb700";
-  cx.beginPath();cx.moveTo(-6,16);cx.lineTo(0,26+Math.random()*6);cx.lineTo(6,16);cx.closePath();cxcx.lineTo(0,26+Math.random()*6);cx.lineTo(6,16);cx.closePath();cx.fill();cx.restore();
+  cx.beginPath();cx.moveTo(-6,16);cx.lineTo(0,26+Math.random()*6);cx.lineTo(6,16);cx.closePath();cx.fill();
+  cx.restore();
 
 if(tk%fireRate()===0){
   let d=bDmg();
@@ -486,12 +533,6 @@ requestAnimationFrame(loop);
   Object.defineProperty(window,"pr",{get(){return _p},set(){console.warn("Изменение заблокировано")}});
   setInterval(()=>{if(_p.coins<0)_p.coins=0},1000);
   document.addEventListener("contextmenu",e=>e.preventDefault());
-  document.addEventListener("keydown",e=>{
-    if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&(e.key==="I"||e.key==="J"||e.key==="C"))){
-      e.preventDefault();
-      document.body.innerHTML="<h1 style='color:red;padding:40px'>Читерство запрещено!</h1>";
-    }
-  });
 })();
 
 go("mScr");
