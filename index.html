@@ -264,34 +264,21 @@ function spin(){
   },3600);
 }
 
-// ===== АДМИН: проверка через SHA-256 =====
-// Это ХЭШ пароля, а не сам пароль. Посчитай свой хэш в консоли браузера (F12 -> Console):
-//
-//   crypto.subtle.digest("SHA-256", new TextEncoder().encode("ТВОЙ_ПАРОЛЬ" + "_salt"))
-//     .then(b => console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")));
-//
-// Полученную 64-символьную строку вставь сюда вместо нулей:
-const ADMIN_HASH = "0000000000000000000000000000000000000000000000000000000000000000";
-
+const ADMIN_HASH="0e10689fc9bb71ad2743562ce71bbc9d896c01afd74b4cea6b299c5d5342f0d9";
 async function sha256Hex(str){
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
 }
-
 async function askPass(){
-  const p = prompt("Введите пароль администратора:");
-  if(p === null) return;
+  const p=prompt("Введите пароль администратора:");
+  if(p===null) return;
   try{
-    const h = await sha256Hex(p + "_salt");
-    if(h === ADMIN_HASH){
-      const a = document.getElementById("adm");
-      a.style.display = a.style.display === "none" ? "block" : "none";
-    } else {
-      alert("Неверный пароль!");
-    }
-  } catch(e){
-    alert("Ошибка проверки пароля");
-  }
+    const h=await sha256Hex(p+"_salt");
+    if(h===ADMIN_HASH){
+      const a=document.getElementById("adm");
+      a.style.display=a.style.display==="none"?"block":"none";
+    } else alert("Неверный пароль!");
+  } catch(e){ alert("Ошибка проверки пароля"); }
 }
 
 const evt=document.getElementById("evt");let evA=0;
@@ -357,28 +344,6 @@ cv.addEventListener("mousemove",e=>{
 const fireRate=()=>Math.max(3,9-(pr.up.rate||0)),bDmg=()=>1+(pr.up.dmg||0),bSpd=()=>12+(pr.up.speed||0)*2;
 
 function loop(){
-  if(!run)return;
-  tk++;
-  if(slowT>0)slowT--;
-  if(shieldT>0)shieldT--;
-  if(tripleT>0)tripleT--;
-  cx.fillStyle="#070913";cx.fillRect(0,0,cv.width,cv.height);
-  const s=SH[pr.eq]||SH[0],need=mode==="lvl"?lvlCur*8:12;
-
-  if(!boss&&kills<need&&tk%22===0)
-    enm.push({x:20+Math.random()*(cv.width-40),y:-15,hp:2,sp:2+Math.random()*2});
-  if(!boss&&kills>=need&&!enm.length){
-    const bhp=(mode==="lvl"?lvlCur:1)*35;
-    boss={x:cv.width/2,y:90,hp:bhp,max:bhp,ph:0};
-  }
-
-  cx.save();cx.translate(px,py);
-  if(shieldT>0){
-    cx.strokeStyle="#38bdf8";cx.lineWidth=3;cx.globalAlpha=.7;
-    cx.beginPath();cx.arc(0,0,30,0,Math.PI*2);cx.stroke();cx.globalAlpha=1;
-  }
-  cx.shadowColor=s[3];cx.shadowBlur=14;cx.fillStyle=s[2];
-  cx.beginPath();cx.moveTofunction loop(){
   if(!run)return;
   tk++;
   if(slowT>0)slowT--;
