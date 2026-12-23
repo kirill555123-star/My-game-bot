@@ -2,712 +2,145 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-  content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>CS2 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>System Compromised</title>
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  user-select: none;
-  font-family: system-ui, sans-serif;
-}
-body, html {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #0b0e14;
-  color: #fff;
-}
-#c { position: fixed; inset: 0; z-index: 1; }
-#menu {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: rgba(10, 14, 22, 0.85);
-  backdrop-filter: blur(5px);
-  display: flex;
-  flex-direction: column;
-}
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 14px;
-  background: #070a0f;
-  border-bottom: 1px solid #222;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.tab {
-  background: #182030;
-  border: 1px solid #334155;
-  color: #ccc;
-  padding: 6px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 12px;
-}
-.tab.act { background: #ff9800; color: #000; }
-.sec {
-  display: none;
-  flex: 1;
-  padding: 14px;
-  overflow-y: auto;
-  max-width: 850px;
-  width: 100%;
-  margin: 0 auto;
-  flex-direction: column;
-  gap: 10px;
-}
-.sec.act { display: flex; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
-}
-.card {
-  background: #151c28;
-  border: 2px solid #2a3447;
-  border-radius: 8px;
-  padding: 8px;
-  text-align: center;
-}
-.card.eq {
-  border-color: #ff9800 !important;
-  box-shadow: 0 0 10px #ff9800;
-}
-.art {
-  width: 100%;
-  height: 42px;
-  border-radius: 6px;
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-}
-.btn {
-  background: #ff9800;
-  color: #000;
-  border: none;
-  padding: 7px;
-  border-radius: 5px;
-  font-weight: 800;
-  cursor: pointer;
-  margin-top: 5px;
-  width: 100%;
-}
-.upg {
-  display: grid;
-  grid-template-columns: 1fr 150px 1fr;
-  gap: 8px;
-  align-items: center;
-  background: #151c28;
-  padding: 10px;
-  border-radius: 10px;
-  text-align: center;
-}
-.slot {
-  background: #0b0f17;
-  border: 1px dashed #475569;
-  border-radius: 8px;
-  height: 115px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  padding: 6px;
-}
-.wh-box {
-  position: relative;
-  width: 100px;
-  height: 100px;
-  margin: 0 auto;
-}
-.wheel {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: conic-gradient(#22c55e 162deg, #1e293b 0deg);
-}
-.ptr {
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-left: 7px solid transparent;
-  border-right: 7px solid transparent;
-  border-top: 12px solid #fff;
-  z-index: 5;
-}
-.win {
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  background: #0f172a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-}
-#modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.92);
-  z-index: 20;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-}
-.rbox {
-  width: 100%;
-  max-width: 540px;
-  height: 115px;
-  background: #111827;
-  border: 2px solid #ff9800;
-  position: relative;
-  overflow: hidden;
-  border-radius: 8px;
-}
-.rline {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 3px;
-  background: #ef4444;
-  z-index: 5;
-}
-.rtrk { display: flex; height: 100%; align-items: center; }
-.ritm {
-  min-width: 115px;
-  height: 96px;
-  margin: 0 4px;
-  background: #1f2937;
-  border-radius: 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
-  text-align: center;
-  padding: 4px;
-}
-#hud {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  display: none;
-}
-.aim {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 16px;
-  height: 16px;
-  transform: translate(-50%, -50%);
-}
-.aim::before, .aim::after {
-  content: '';
-  position: absolute;
-  background: #0f0;
-}
-.aim::before { top: 7px; left: 0; width: 16px; height: 2px; }
-.aim::after { left: 7px; top: 0; width: 2px; height: 16px; }
-.hb {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  display: flex;
-  justify-content: space-between;
-  font-weight: 800;
-}
-#mob {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-}
-#joy {
-  position: absolute;
-  bottom: 60px;
-  left: 18px;
-  width: 96px;
-  height: 96px;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 50%;
-  pointer-events: auto;
-}
-#stk {
-  position: absolute;
-  top: 28px;
-  left: 28px;
-  width: 40px;
-  height: 40px;
-  background: #ff9800;
-  border-radius: 50%;
-}
-.mb {
-  position: absolute;
-  right: 18px;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: #ff9800;
-  border: 2px solid #fff;
-  font-weight: 900;
-  pointer-events: auto;
-}
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #000; color: #fff;
+    font-family: -apple-system, Roboto, Arial, sans-serif;
+    user-select: none;
+  }
+  #locker {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    background: #000; z-index: 9999;
+  }
+  #title {
+    color: #ff0000; font-size: 26px; font-weight: bold;
+    margin-bottom: 14px; text-shadow: 0 0 12px #ff0000;
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  #subtitle { font-size: 17px; margin-bottom: 24px; line-height: 1.5; color: #ff4444; }
+  input {
+    width: 100%; max-width: 320px; padding: 14px;
+    font-size: 20px; text-align: center;
+    border: 2px solid #444; border-radius: 10px;
+    background: #111; color: #fff; outline: none;
+    margin-bottom: 18px;
+  }
+  input:focus { border-color: #ff0000; }
+  button {
+    width: 100%; max-width: 320px; padding: 14px;
+    font-size: 18px; font-weight: bold; border: none;
+    border-radius: 10px; cursor: pointer; margin-bottom: 10px;
+  }
+  #btnUnlock { background: #ff0000; color: #fff; }
+  button:active { transform: scale(0.97); }
+  #virus {
+    position: fixed; bottom: 20px; left: 0; right: 0;
+    text-align: center; font-size: 14px; color: #888;
+  }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-
-<div id="menu">
-  <div class="top">
-    <b>CS2 <span style="background:#ff9800;color:#000;
-      padding:1px 5px;border-radius:3px">3D</span></b>
-    <div>
-      <button class="tab act" onclick="go('play',this)">
-        ИГРАТЬ</button>
-      <button class="tab" onclick="go('cases',this)">
-        КЕЙСЫ</button>
-      <button class="tab" onclick="go('upg',this)">
-        АПГРЕЙД</button>
-      <button class="tab" onclick="go('inv',this)">
-        ИНВЕНТАРЬ (<span id="ic">1</span>)</button>
-    </div>
-    <div style="color:#4ade80;font-weight:800">
-      $<span id="bal">500</span>
-      <button style="background:#22c55e;border:none;
-        padding:3px 7px;border-radius:4px;font-weight:800"
-        onclick="st.bal+=250;save()">+$250</button>
-    </div>
+<div id="locker">
+  <div id="title">🚨 ВАС ОБНАРУЖИЛИ 🚨</div>
+  <div id="subtitle">
+    Система взломана.<br>
+    Утечка данных запущена.<br>
+    Введи пароль, чтобы остановить:
   </div>
-
-  <div id="s-play" class="sec act">
-    <div style="background:#151c28;padding:18px;
-      border-radius:10px;text-align:center">
-      <h2>DUST 3D — БОЙ ОТ 1-ГО ЛИЦА</h2>
-      <p style="color:#94a3b8;font-size:12px;margin:8px 0">
-        Фраг = +$100 | ПК: WASD, Пробел, ЛКМ<br>
-        Телефон: левый джойстик + свайп по экрану
-      </p>
-      <div id="eq" style="margin:8px 0;
-        font-weight:800;color:#ff9800"></div>
-      <button class="btn" style="max-width:220px;
-        font-size:18px;padding:12px"
-        onclick="start()">В БОЙ</button>
-    </div>
-  </div>
-
-  <div id="s-cases" class="sec">
-    <div id="clist" class="grid"></div>
-  </div>
-
-  <div id="s-upg" class="sec">
-    <div class="upg">
-      <div id="usrc" class="slot">Выбери скин снизу</div>
-      <div>
-        <div class="wh-box">
-          <div class="ptr"></div>
-          <div id="uwh" class="wheel">
-            <div class="win">45%</div>
-          </div>
-        </div>
-        <button class="btn" onclick="doUpg()">ПРОКРУТИТЬ</button>
-      </div>
-      <div id="utrg" class="slot">x2 Скин</div>
-    </div>
-    <div id="uinv" class="grid"></div>
-  </div>
-
-  <div id="s-inv" class="sec">
-    <div id="ilist" class="grid"></div>
-  </div>
+  <input id="pwd" type="password" placeholder="Пароль" autocomplete="off">
+  <button id="btnUnlock">ВЗЛОМ УСТРОЙСТВА ЧЕРЕЗ 60</button>
+  <div id="virus">⚠️ Вирусов обнаружено: <span id="cnt">0</span></div>
 </div>
 
-<div id="modal">
-  <h3 style="margin-bottom:10px">ПРОКРУТ КЕЙСА...</h3>
-  <div class="rbox">
-    <div class="rline"></div>
-    <div id="rtrk" class="rtrk"></div>
-  </div>
-  <div id="wbox" style="display:none;text-align:center;
-    margin-top:12px">
-    <h3 id="wnm"></h3>
-    <button class="btn" style="width:150px"
-      onclick="modal.style.display='none'">ЗАБРАТЬ</button>
-  </div>
-</div>
-
-<div id="hud">
-  <div class="aim"></div>
-  <div class="hb" style="top:12px">
-    <span>ФРАГИ: <b id="hk">0</b> | $<b id="hm">0</b></span>
-    <button style="pointer-events:auto;background:#ef4444;
-      color:#fff;border:none;padding:6px 12px;
-      border-radius:6px;font-weight:800"
-      onclick="stop()">МЕНЮ</button>
-  </div>
-  <div class="hb" style="bottom:12px;font-size:18px">
-    <span style="color:#4ade80">✚ <b id="hhp">100</b></span>
-    <b id="hw"></b>
-  </div>
-</div>
-
-<div id="mob">
-  <div id="joy"><div id="stk"></div></div>
-  <button class="mb" style="bottom:135px" id="bj">ПРЫЖОК</button>
-  <button class="mb" style="bottom:60px;background:#ef4444;
-    color:#fff" id="bs">ОГОНЬ</button>
-</div>
-<script src="https://cloudflare.com"></script>
 <script>
-const SK = [
-  {n:'Glock | Песок', p:45, c:'#c2b280', a:'#5c4d3c', hx:0xc2b280, ha:0x5c4d3c, i:'🔫', tp:'gun'},
-  {n:'USP | Сайрекс', p:120, c:'#1e1e24', a:'#ef4444', hx:0x1e1e24, ha:0xef4444, i:'🔫', tp:'gun'},
-  {n:'AK-47 | Красный', p:280, c:'#18181b', a:'#dc2626', hx:0x18181b, ha:0xdc2626, i:'🔫', tp:'gun'},
-  {n:'M4A4 | Азимов', p:600, c:'#f8fafc', a:'#f97316', hx:0xf8fafc, ha:0xf97316, i:'🔫', tp:'gun'},
-  {n:'AWP | Дракон', p:1450, c:'#d97706', a:'#78350f', hx:0xd97706, ha:0x78350f, i:'🎯', tp:'awp'},
-  {n:'★ Керамбит', p:3400, c:'#ec4899', a:'#facc15', hx:0xec4899, ha:0xfacc15, i:'🗡️', tp:'knife'}
-];
-const CS = [
-  {n:'Кейс Революция', p:100, i:'📦', pl:[0, 1, 2, 3]},
-  {n:'Кейс Кобра', p:300, i:'🧰', pl:[1, 2, 3, 4, 5]},
-  {n:'Ножевой Кейс', p:900, i:'👑', pl:[3, 4, 5]}
-];
+  const PASSWORD = "@#₽_&-+()/";
+  const AUTO_UNLOCK_SEC = 60;
+  const FUNNY_TITLES = [
+    "🚨 ВАС ОБНАРУЖИЛИ 🚨",
+    "💀 СИСТЕМА ВЗЛОМАНА 💀",
+    "📡 УТЕЧКА ДАННЫХ 📡",
+    "🔓 ДОСТУП ПОЛУЧЕН 🔓",
+    "😈 ВЫ В ЛОВУШКЕ 😈"
+  ];
+  const FUNNY_SUBS = [
+    "Система взломана.<br>Утечка данных запущена.<br>Введи пароль, чтобы остановить:",
+    "Обнаружено вторжение.<br>Все файлы под угрозой.<br>Введи пароль:",
+    "Ваше устройство скомпрометировано.<br>Идёт передача данных...<br>Введи пароль:",
+    "Зафиксирован несанкционированный доступ.<br>Введи пароль для блокировки:"
+  ];
 
-let st = JSON.parse(localStorage.getItem('cs2_ok')) || {bal: 500, k: 0, eq: 0, inv: [0]};
-let selU = null, spin = false;
-const save = () => { localStorage.setItem('cs2_ok', JSON.stringify(st)); ui(); };
-const art = s => `<div class="art" style="background:linear-gradient(135deg,${s.c},${s.a})">${s.i}</div>`;
+  const titleEl = document.getElementById("title");
+  const subtitleEl = document.getElementById("subtitle");
+  const pwdEl = document.getElementById("pwd");
+  const cntEl = document.getElementById("cnt");
+  const btnUnlock = document.getElementById("btnUnlock");
+  let remaining = AUTO_UNLOCK_SEC;
+  let virusCount = 0;
 
-function go(t, b) {
-  document.querySelectorAll('.sec').forEach(x => x.classList.remove('act'));
-  document.querySelectorAll('.top .tab').forEach(x => x.classList.remove('act'));
-  document.getElementById('s-' + t).classList.add('act');
-  b.classList.add('act');
-  ui();
-}
-
-function ui() {
-  bal.textContent = hm.textContent = st.bal;
-  hk.textContent = st.k;
-  ic.textContent = st.inv.length;
-  const s = SK[st.eq] || SK[0];
-  eq.textContent = hw.textContent = s.i + ' ' + s.n;
-  setGun3D(s);
-
-  clist.innerHTML = CS.map((c, i) =>
-    `<div class="card"><b>${c.n}</b><div style="font-size:36px;margin:6px 0">${c.i}</div>
-     <button class="btn" onclick="openC(${i})">$${c.p}</button></div>`
-  ).join('');
-
-  ilist.innerHTML = st.inv.map((id, i) => {
-    const x = SK[id], q = st.eq === id;
-    return `<div class="card ${q ? 'eq' : ''}">${art(x)}
-      <div style="font-size:11px;font-weight:700">${x.n}</div>
-      <b style="color:#4ade80;font-size:11px">$${x.p}</b>
-      <button class="btn" onclick="st.eq=${id};save()">${q ? 'В РУКАХ' : 'ВЗЯТЬ'}</button>
-      <button class="btn" style="background:#dc2626;color:#fff" onclick="sell(${i},${x.p})">ПРОДАТЬ</button></div>`;
-  }).join('');
-
-  uinv.innerHTML = st.inv.map((id, i) => {
-    const x = SK[id], nxt = SK[Math.min(5, id + 1)];
-    return `<div class="card ${selU === i ? 'eq' : ''}" style="cursor:pointer"
-      onclick="selU=${i};ui();usrc.innerHTML=art(SK[${id}])+'<b>${x.n}</b>';utrg.innerHTML=art(SK[${Math.min(5, id + 1)}])+'<b>${nxt.n}</b>'">
-      ${art(x)}<div style="font-size:11px;font-weight:700">${x.n}</div>
-      <b style="color:#4ade80;font-size:11px">$${x.p}</b></div>`;
-  }).join('');
-}
-
-function sell(i, p) {
-  if (st.inv.length < 2) return alert('Нельзя продать последний!');
-  st.bal += p;
-  st.inv.splice(i, 1);
-  if (selU === i) selU = null;
-  save();
-}
-
-function openC(ci) {
-  if (spin) return;
-  const c = CS[ci];
-  if (st.bal < c.p) return alert('Мало денег!');
-  st.bal -= c.p;
-  save();
-  spin = true;
-  modal.style.display = 'flex';
-  wbox.style.display = 'none';
-  rtrk.style.transition = 'none';
-  rtrk.style.transform = 'translateX(0)';
-  const a = Array.from({length: 36}, () => c.pl[Math.floor(Math.random() * c.pl.length)]);
-  const w = a[28];
-  rtrk.innerHTML = a.map(id =>
-    `<div class="ritm" style="border-bottom:4px solid ${SK[id].a}">${art(SK[id])}<div>${SK[id].n}</div></div>`
-  ).join('');
-  const off = 28 * 123 - document.querySelector('.rbox').offsetWidth / 2 + 61;
-  setTimeout(() => {
-    rtrk.style.transition = 'transform 3.2s cubic-bezier(.1,.85,.2,1)';
-    rtrk.style.transform = `translateX(-${off}px)`;
-  }, 40);
-  setTimeout(() => {
-    spin = false;
-    st.inv.push(w);
-    save();
-    wnm.textContent = `${SK[w].i} ${SK[w].n} ($${SK[w].p})`;
-    wbox.style.display = 'block';
-  }, 3350);
-}
-
-function doUpg() {
-  if (spin || selU === null || st.inv.length < 2) return alert('Выбери скин снизу (минимум 1 должен остаться)');
-  spin = true;
-  const id = st.inv[selU];
-  const ok = Math.random() < 0.45;
-  const deg = 1440 + (ok ? 40 : 240);
-  uwh.style.transition = 'transform 2.4s cubic-bezier(.15,.85,.25,1)';
-  uwh.style.transform = `rotate(${deg}deg)`;
-  setTimeout(() => {
-    uwh.style.transition = 'none';
-    uwh.style.transform = 'rotate(0deg)';
-    spin = false;
-    st.inv.splice(selU, 1);
-    selU = null;
-    if (ok) {
-      const nxt = Math.min(5, id + 1);
-      st.inv.push(nxt);
-      alert('УСПЕХ! Выпал: ' + SK[nxt].n);
-    } else alert('НЕУДАЧА! Скин сгорел.');
-    save();
-    usrc.textContent = 'Выбери скин снизу';
-  }, 2500);
-}
-const ren = new THREE.WebGLRenderer({canvas: c, antialias: true});
-ren.setSize(innerWidth, innerHeight);
-const scn = new THREE.Scene();
-scn.background = new THREE.Color(0x87ceeb);
-scn.fog = new THREE.FogExp2(0xd8c39e, 0.014);
-const cam = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 150);
-cam.rotation.order = 'YXZ';
-
-function mkT(t, r) {
-  const v = document.createElement('canvas');
-  v.width = v.height = 128;
-  const x = v.getContext('2d');
-  x.fillStyle = t === 's' ? '#d4b483' : '#8c5828';
-  x.fillRect(0, 0, 128, 128);
-  x.strokeStyle = '#5c3d1e';
-  x.lineWidth = 4;
-  x.strokeRect(0, 0, 128, 128);
-  if (t === 'b') { x.beginPath(); x.moveTo(0, 0); x.lineTo(128, 128); x.stroke(); }
-  const tx = new THREE.CanvasTexture(v);
-  tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
-  tx.repeat.set(r, r);
-  return tx;
-}
-
-const sTx = mkT('s', 24), bTx = mkT('b', 1);
-scn.add(new THREE.HemisphereLight(0xfff5e4, 0x7c5e36, 1));
-const flr = new THREE.Mesh(
-  new THREE.PlaneGeometry(90, 90),
-  new THREE.MeshStandardMaterial({map: sTx, bumpMap: sTx, bumpScale: 0.06})
-);
-flr.rotation.x = -Math.PI / 2;
-scn.add(flr);
-
-const walls = [];
-function box(x, z, w, h, d) {
-  const m = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshStandardMaterial({map: bTx, bumpMap: bTx, bumpScale: 0.08})
-  );
-  m.position.set(x, h / 2, z);
-  scn.add(m);
-  walls.push(new THREE.Box3().setFromObject(m));
-}
-box(0, -44, 90, 6, 2); box(0, 44, 90, 6, 2);
-box(-44, 0, 2, 6, 90); box(44, 0, 2, 6, 90);
-box(0, 0, 4, 3, 4); box(-12, -10, 5, 4, 2);
-box(12, 10, 5, 4, 2); box(-14, 14, 3, 2.5, 3);
-box(15, -15, 3, 3, 3);
-
-const gun = new THREE.Group();
-const gm1 = new THREE.MeshStandardMaterial({color: 0x222222, metalness: 0.6});
-const gm2 = new THREE.MeshStandardMaterial({color: 0xff9800});
-const body = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.55), gm1);
-const brl = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.35), gm2);
-brl.position.set(0, 0.04, -0.4);
-const mag = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.12), gm2);
-mag.position.set(0, -0.14, -0.05);
-const scp = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.26), gm1);
-scp.position.set(0, 0.11, -0.05);
-gun.add(body, brl, mag, scp);
-gun.position.set(0.3, -0.26, -0.5);
-cam.add(gun);
-scn.add(cam);
-
-function setGun3D(s) {
-  gm1.color.setHex(s.hx);
-  gm2.color.setHex(s.ha);
-  scp.visible = (s.tp === 'awp');
-  mag.visible = (s.tp !== 'knife');
-  body.scale.set(s.tp === 'knife' ? 0.4 : 1, s.tp === 'knife' ? 0.5 : 1, s.tp === 'knife' ? 0.6 : 1);
-  brl.scale.set(s.tp === 'knife' ? 0.5 : 1, s.tp === 'knife' ? 1.8 : 1, s.tp === 'awp' ? 1.5 : 1);
-}
-
-const npcs = [];
-function spawn() {
-  const g = new THREE.Group();
-  const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.4, 0.5), new THREE.MeshStandardMaterial({color: 0xb91c1c}));
-  const h = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.48), new THREE.MeshStandardMaterial({color: 0xfde047}));
-  b.position.y = 0.9; h.position.y = 1.85;
-  g.add(b, h);
-  let x, z;
-  do {
-    x = (Math.random() - 0.5) * 70;
-    z = (Math.random() - 0.5) * 70;
-  } while (Math.hypot(x - cam.position.x, z - cam.position.z) < 14);
-  g.position.set(x, 0, z);
-  scn.add(g);
-  npcs.push({m: g, hp: 100});
-}
-for (let i = 0; i < 5; i++) spawn();
-
-let play = false, hp = 100, vy = 0, gr = true;
-let keys = {}, mf = 0, mr = 0, rec = 0, jid = null, lid = null, lx = 0, ly = 0;
-
-function start() {
-  play = true; hp = 100;
-  cam.position.set(0, 1.7, 32);
-  cam.rotation.set(0, 0, 0);
-  menu.style.display = 'none';
-  hud.style.display = 'block';
-  hhp.textContent = hp;
-  if ('ontouchstart' in window) mob.style.display = 'block';
-  else c.requestPointerLock();
-}
-
-function stop() {
-  play = false;
-  document.exitPointerLock();
-  hud.style.display = mob.style.display = 'none';
-  menu.style.display = 'flex';
-  ui();
-}
-
-document.addEventListener('pointerlockchange', () => {
-  if (document.pointerLockElement !== c && play && !('ontouchstart' in window)) stop();
-});
-onkeydown = e => keys[e.code] = 1;
-onkeyup = e => keys[e.code] = 0;
-onmousemove = e => {
-  if (play && document.pointerLockElement === c) {
-    cam.rotation.y -= e.movementX * 0.0022;
-    cam.rotation.x = Math.max(-1.4, Math.min(1.4, cam.rotation.x - e.movementY * 0.0022));
+  function randomize() {
+    titleEl.textContent = FUNNY_TITLES[Math.floor(Math.random() * FUNNY_TITLES.length)];
+    subtitleEl.innerHTML = FUNNY_SUBS[Math.floor(Math.random() * FUNNY_SUBS.length)];
   }
-};
-onmousedown = e => { if (play && document.pointerLockElement === c && e.button === 0) fire(); };
 
-joy.ontouchstart = e => jid = e.changedTouches[0].identifier;
-joy.ontouchmove = e => {
-  for (let t of e.changedTouches) {
-    if (t.identifier === jid) {
-      const r = joy.getBoundingClientRect();
-      const dx = t.clientX - (r.left + 48), dy = t.clientY - (r.top + 48);
-      const d = Math.min(28, Math.hypot(dx, dy)), a = Math.atan2(dy, dx);
-      stk.style.transform = `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px)`;
-      mr = Math.cos(a) * d / 28;
-      mf = -Math.sin(a) * d / 28;
+  randomize();
+
+  const virusTimer = setInterval(() => {
+    virusCount += Math.floor(Math.random() * 7) + 1;
+    cntEl.textContent = virusCount;
+  }, 700);
+
+  const autoTimer = setInterval(() => {
+    if (remaining <= 0) {
+      unlock("Разблокировано");
+      return;
     }
-  }
-};
-joy.ontouchend = () => { jid = null; stk.style.transform = 'translate(0,0)'; mf = mr = 0; };
-c.ontouchstart = e => { if (play) { lid = e.changedTouches[0].identifier; lx = e.changedTouches[0].clientX; ly = e.changedTouches[0].clientY; } };
-c.ontouchmove = e => {
-  if (play) {
-    for (let t of e.changedTouches) {
-      if (t.identifier === lid) {
-        cam.rotation.y -= (t.clientX - lx) * 0.005;
-        cam.rotation.x = Math.max(-1.4, Math.min(1.4, cam.rotation.x - (t.clientY - ly) * 0.005));
-        lx = t.clientX; ly = t.clientY;
-      }
-    }
-  }
-};
-bs.ontouchstart = e => { e.preventDefault(); fire(); };
-bj.ontouchstart = e => { e.preventDefault(); if (gr) { vy = 8; gr = false; } };
+    btnUnlock.textContent = `ВЗЛОМ УСТРОЙСТВА ЧЕРЕЗ ${remaining}`;
+    remaining--;
+  }, 1000);
 
-const ray = new THREE.Raycaster();
-function fire() {
-  rec = 0.14;
-  ray.setFromCamera(new THREE.Vector2(0, 0), cam);
-  const h = ray.intersectObjects(npcs.map(n => n.m), true);
-  if (h.length) {
-    let o = h[0].object;
-    while (o.parent && !npcs.find(n => n.m === o)) o = o.parent;
-    const n = npcs.find(x => x.m === o);
-    if (n && (n.hp -= h[0].object.position.y > 1.4 ? 100 : 50) <= 0) {
-      scn.remove(n.m);
-      npcs.splice(npcs.indexOf(n), 1);
-      st.k++; st.bal += 100; save(); spawn();
-    }
+  function vibrate(ms) {
+    if (navigator.vibrate) navigator.vibrate(ms);
   }
-}
 
-const clk = new THREE.Clock();
-(function loop() {
-  requestAnimationFrame(loop);
-  const dt = Math.min(clk.getDelta(), 0.1);
-  if (play) {
-    let f = mf, r = mr;
-    if (keys.KeyW) f = 1; if (keys.KeyS) f = -1;
-    if (keys.KeyD) r = 1; if (keys.KeyA) r = -1;
-    if (keys.Space && gr) { vy = 8; gr = false; }
-    const fw = new THREE.Vector3(-Math.sin(cam.rotation.y), 0, -Math.cos(cam.rotation.y));
-    const rt = new THREE.Vector3(Math.cos(cam.rotation.y), 0, -Math.sin(cam.rotation.y));
-    const mv = new THREE.Vector3().addScaledVector(fw, f).addScaledVector(rt, r);
-    if (mv.length()) mv.normalize();
-    const nx = cam.position.clone().addScaledVector(mv, 9 * dt);
-    const pb = new THREE.Box3(new THREE.Vector3(nx.x - 0.4, 0.2, nx.z - 0.4), new THREE.Vector3(nx.x + 0.4, 1.7, nx.z + 0.4));
-    if (!walls.some(w => pb.intersectsBox(w))) { cam.position.x = nx.x; cam.position.z = nx.z; }
-    vy -= 20 * dt; cam.position.y += vy * dt;
-    if (cam.position.y <= 1.7) { cam.position.y = 1.7; vy = 0; gr = true; }
-    rec = THREE.MathUtils.lerp(rec, 0, 12 * dt);
-    gun.position.z = -0.5 + rec;
-    gun.rotation.x = rec * 1.5;
-    for (let n of npcs) {
-      const d = new THREE.Vector3().subVectors(cam.position, n.m.position);
-      d.y = 0;
-      if (d.length() > 2) { d.normalize(); n.m.position.addScaledVector(d, 3.5 * dt); n.m.lookAt(cam.position.x, 0, cam.position.z); }
-      else {
-        hp -= 15 * dt;
-        hhp.textContent = Math.max(0, Math.ceil(hp));
-        if (hp <= 0) { alert('Вас убили!'); stop(); break; }
-      }
-    }
-  } else {
-    const t = clk.elapsedTime * 0.25;
-    cam.position.set(Math.sin(t) * 25, 11, Math.cos(t) * 25);
-    cam.lookAt(0, 2, 0);
+  function unlock(msg) {
+    clearInterval(virusTimer);
+    clearInterval(autoTimer);
+    document.getElementById("locker").style.display = "none";
+    alert(msg);
   }
-  ren.render(scn, cam);
-})();
 
-onresize = () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); ren.setSize(innerWidth, innerHeight); };
-ui();
+  btnUnlock.addEventListener("click", () => {
+    if (pwdEl.value === PASSWORD) {
+      unlock("Разблокировано");
+    } else {
+      vibrate(300);
+      pwdEl.value = "";
+      randomize();
+      alert("Неверный пароль");
+    }
+  });
+
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("selectstart", e => e.preventDefault());
+
+  history.pushState(null, "", location.href);
+  window.addEventListener("popstate", () => {
+    history.pushState(null, "", location.href);
+    vibrate(200);
+  });
+
+  window.addEventListener("beforeunload", e => {
+    e.preventDefault();
+    e.returnValue = "";
+  });
 </script>
 </body>
 </html>
