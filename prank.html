@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>System Compromised</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #000; color: #fff;
+    font-family: -apple-system, Roboto, Arial, sans-serif;
+    user-select: none;
+  }
+  #locker {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    background: #000; z-index: 9999;
+  }
+  #title {
+    color: #ff0000; font-size: 26px; font-weight: bold;
+    margin-bottom: 14px; text-shadow: 0 0 12px #ff0000;
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  #subtitle { font-size: 17px; margin-bottom: 24px; line-height: 1.5; color: #ff4444; }
+  input {
+    width: 100%; max-width: 320px; padding: 14px;
+    font-size: 20px; text-align: center;
+    border: 2px solid #444; border-radius: 10px;
+    background: #111; color: #fff; outline: none;
+    margin-bottom: 18px;
+  }
+  input:focus { border-color: #ff0000; }
+  button {
+    width: 100%; max-width: 320px; padding: 14px;
+    font-size: 18px; font-weight: bold; border: none;
+    border-radius: 10px; cursor: pointer; margin-bottom: 10px;
+  }
+  #btnUnlock { background: #ff0000; color: #fff; }
+  button:active { transform: scale(0.97); }
+  #virus {
+    position: fixed; bottom: 20px; left: 0; right: 0;
+    text-align: center; font-size: 14px; color: #888;
+  }
+</style>
+</head>
+<body>
+<div id="locker">
+  <div id="title">🚨 ВАС ОБНАРУЖИЛИ 🚨</div>
+  <div id="subtitle">
+    Система взломана.<br>
+    Утечка данных запущена.<br>
+    Введи пароль, чтобы остановить:
+  </div>
+  <input id="pwd" type="password" placeholder="Пароль" autocomplete="off">
+  <button id="btnUnlock">ВЗЛОМ УСТРОЙСТВА ЧЕРЕЗ 60</button>
+  <div id="virus">⚠️ Вирусов обнаружено: <span id="cnt">0</span></div>
+</div>
+
+<script>
+  const PASSWORD = "@#₽_&-+()/";
+  const AUTO_UNLOCK_SEC = 60;
+  const FUNNY_TITLES = [
+    "🚨 ВАС ОБНАРУЖИЛИ 🚨",
+    "💀 СИСТЕМА ВЗЛОМАНА 💀",
+    "📡 УТЕЧКА ДАННЫХ 📡",
+    "🔓 ДОСТУП ПОЛУЧЕН 🔓",
+    "😈 ВЫ В ЛОВУШКЕ 😈"
+  ];
+  const FUNNY_SUBS = [
+    "Система взломана.<br>Утечка данных запущена.<br>Введи пароль, чтобы остановить:",
+    "Обнаружено вторжение.<br>Все файлы под угрозой.<br>Введи пароль:",
+    "Ваше устройство скомпрометировано.<br>Идёт передача данных...<br>Введи пароль:",
+    "Зафиксирован несанкционированный доступ.<br>Введи пароль для блокировки:"
+  ];
+
+  const titleEl = document.getElementById("title");
+  const subtitleEl = document.getElementById("subtitle");
+  const pwdEl = document.getElementById("pwd");
+  const cntEl = document.getElementById("cnt");
+  const btnUnlock = document.getElementById("btnUnlock");
+  let remaining = AUTO_UNLOCK_SEC;
+  let virusCount = 0;
+
+  function randomize() {
+    titleEl.textContent = FUNNY_TITLES[Math.floor(Math.random() * FUNNY_TITLES.length)];
+    subtitleEl.innerHTML = FUNNY_SUBS[Math.floor(Math.random() * FUNNY_SUBS.length)];
+  }
+
+  randomize();
+
+  const virusTimer = setInterval(() => {
+    virusCount += Math.floor(Math.random() * 7) + 1;
+    cntEl.textContent = virusCount;
+  }, 700);
+
+  const autoTimer = setInterval(() => {
+    if (remaining <= 0) {
+      unlock("Разблокировано");
+      return;
+    }
+    btnUnlock.textContent = `ВЗЛОМ УСТРОЙСТВА ЧЕРЕЗ ${remaining}`;
+    remaining--;
+  }, 1000);
+
+  function vibrate(ms) {
+    if (navigator.vibrate) navigator.vibrate(ms);
+  }
+
+  function unlock(msg) {
+    clearInterval(virusTimer);
+    clearInterval(autoTimer);
+    document.getElementById("locker").style.display = "none";
+    alert(msg);
+  }
+
+  btnUnlock.addEventListener("click", () => {
+    if (pwdEl.value === PASSWORD) {
+      unlock("Разблокировано");
+    } else {
+      vibrate(300);
+      pwdEl.value = "";
+      randomize();
+      alert("Неверный пароль");
+    }
+  });
+
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("selectstart", e => e.preventDefault());
+
+  history.pushState(null, "", location.href);
+  window.addEventListener("popstate", () => {
+    history.pushState(null, "", location.href);
+    vibrate(200);
+  });
+
+  window.addEventListener("beforeunload", e => {
+    e.preventDefault();
+    e.returnValue = "";
+  });
+</script>
+</body>
+</html>
